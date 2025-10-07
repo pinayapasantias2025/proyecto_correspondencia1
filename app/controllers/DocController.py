@@ -1,0 +1,53 @@
+# app/controllers/DocController.py
+from datetime import datetime
+from app.extensions import db
+from app.models.Documentacion import Documentacion
+from app.models.Instruccion import Instruccion
+
+def generar_num_hr():
+    """Genera un número de Hoja de Ruta secuencial"""
+    ultimo = Documentacion.query.order_by(Documentacion.id.desc()).first()
+    if ultimo and ultimo.num_hr:
+        # ejemplo: HR-0001, HR-0002, ...
+        numero = int(ultimo.num_hr.split("-")[1]) + 1
+    else:
+        numero = 1
+    return f"HR-{numero:04d}"
+
+def crear_hoja_ruta(form_data):
+    """
+    Crea una nueva Hoja de Trámite (Documentacion) a partir del formulario.
+    form_data: request.form
+    """
+    try:
+        # 1️⃣ Generar número de hoja de ruta
+        num_hr = generar_num_hr()
+
+        # 2️⃣ Crear objeto Documentacion
+        nueva_doc = Documentacion(
+            num_hr=num_hr,
+            cite=form_data.get("cite"),
+            remitente=form_data.get("remitente"),
+            codigo_ventanilla=form_data.get("codigo_ventanilla"),
+            id_usuario=form_data.get("destino"),
+            id_subdivision=form_data.get("subdivision"),
+            fecha_registro=datetime.now(),
+            estado="pendiente",
+        )
+
+        # 3️⃣ Agregar instrucciones seleccionadas
+        instrucciones_ids = form_data.getlist("instrucciones")
+        if instrucciones_ids:
+            for inst_id in instrucciones_ids:
+                instruccion = Instruccion.query.get(int(inst_id))
+                if instruccion:
+                    nueva_doc.instrucciones.append(instruccion)
+
+        # 4️⃣ Guardar en la base de datos
+        db.session.add(nueva_doc)
+        db.session.commit()
+        return True, f"Hoja de ruta creada exitosamente con N° {num_hr}"
+
+    except Exception as e:
+        db.session.rollback()
+        return False, f"Error al crear hoja de ruta: {str(e)}"
