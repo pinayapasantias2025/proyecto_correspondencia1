@@ -55,22 +55,31 @@
                 <div class="sb-sidenav-menu">
                     <div class="nav">
                         <div class="sb-sidenav-menu-heading">Core</div>
-                        <a class="nav-link" href="{{ url_for('main.index') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                            ENTRANTES
-                        </a>
-                        <a class="nav-link" href="{{ url_for('main.index') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                            PENDIENTES
-                        </a>
-                        <a class="nav-link" href="{{ url_for('main.index') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                            ENVIADOS
-                        </a>
-                        <a class="nav-link" href="{{ url_for('main.index') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                            ARCHIVADOS
-                        </a>
+                        
+
+                                                    <!-- SECCIÓN DE ESTADOS DE DOCUMENTOS -->
+                            <div class="sb-sidenav-menu-heading">Documentos</div>
+
+                            <a class="nav-link" href="{{ url_for('entrantes.list_entrantes') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-inbox"></i></div>
+                                ENTRANTES
+                            </a>
+
+                            <a class="nav-link" href="{{ url_for('pendientes.list_pendientes') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-hourglass-half"></i></div>
+                                PENDIENTES
+                            </a>
+
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-paper-plane"></i></div>
+                                ENVIADOS
+                            </a>
+
+                            <a class="nav-link" href="#">
+                                <div class="sb-nav-link-icon"><i class="fas fa-archive"></i></div>
+                                ARCHIVADOS
+                            </a>
+
 
                         <div class="sb-sidenav-menu-heading">Interface</div>
                         <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts">

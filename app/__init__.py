@@ -26,4 +26,19 @@ def create_app():
 
     from app.routes.div_router import div_bp
     app.register_blueprint(div_bp)
+
+     # 🔹 Nuevas rutas
+    from app.routes.entrantes_router import entrantes_bp
+    from app.routes.pendientes_router import pendientes_bp
+    #from app.routes.enviados_router import enviados_bp
+    #from app.routes.archivados_router import archivados_bp
+
+    # 🔹 Registrar nuevos blueprints
+    app.register_blueprint(entrantes_bp)
+    app.register_blueprint(pendientes_bp)
+    #app.register_blueprint(enviados_bp)
+    #app.register_blueprint(archivados_bp)
+
     return app
+
+    
