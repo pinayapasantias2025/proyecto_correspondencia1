@@ -1,6 +1,7 @@
 from flask import render_template, redirect, url_for, flash
 from app.models.Documentacion import Documentacion
 from app import db
+from datetime import datetime, timedelta
 
 class EntrantesController:
     @staticmethod
@@ -12,6 +13,9 @@ class EntrantesController:
     def recibir_documento(id):
         doc = Documentacion.query.get_or_404(id)
         doc.estado = 'Recibido'
+        doc.fecha_recepcion = datetime.now()
+        doc.fecha_limite = doc.fecha_recepcion + timedelta(days=doc.plazo_maximo)
         db.session.commit()
-        flash('El documento ha sido marcado como recibido.', 'success')
+
+        flash('El documento ha sido marcado como recibido y se ha iniciado el conteo del plazo.', 'success')
         return redirect(url_for('entrantes.list_entrantes'))

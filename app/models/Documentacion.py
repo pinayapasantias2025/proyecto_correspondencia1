@@ -9,6 +9,8 @@ class Documentacion(db.Model):
     cite = db.Column(db.String(100), nullable=False)
     estado = db.Column(db.String(50), default="pendiente")
     plazo_maximo = db.Column(db.Integer)  # en días
+    fecha_recepcion = db.Column(db.DateTime, nullable=True)  # cuándo se recibió
+    fecha_limite = db.Column(db.DateTime, nullable=True)  # fecha de vencimiento
     dias_restantes = db.Column(db.Integer)
     fecha_registro = db.Column(db.DateTime, nullable=False)
     fecha_derivado = db.Column(db.DateTime)

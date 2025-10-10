@@ -8,7 +8,8 @@
         <thead class="table-dark text-center">
             <tr>
                 <th>Hoja de Ruta</th>
-                <th>Fecha y Hora</th>
+                <th>Fecha de Registro</th>
+                <th>Fecha y Hora Limite</th>
                 <th>CITE</th>
                 <th>Estado</th>
                 <th>Acción</th>
@@ -16,14 +17,19 @@
         </thead>
         <tbody>
             {% for doc in documentos %}
-            <tr class="text-center align-middle">
+            <tr class="text-center align-middle" 
+                data-fecha-limite="{{ doc.fecha_limite }}" 
+                data-num-hr="{{ doc.num_hr }}">
+                
                 <td>{{ doc.num_hr }}</td>
                 <td>{{ doc.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ doc.fecha_limite.strftime('%Y-%m-%d %H:%M') }}</td>
                 <td>{{ doc.cite }}</td>
                 <td>{{ doc.estado }}</td>
                 <td>
-                    <form action="{{ url_for('pendientes.archivar_documento', id=doc.id) }}" method="POST" 
-                          onsubmit="return confirmarRecepcion('{{ doc.num_hr }}')">
+                    <form action="{{ url_for('pendientes.archivar_documento', id=doc.id) }}" 
+                        method="POST" 
+                        onsubmit="return confirmarRecepcion('{{ doc.num_hr }}')">
                         <button type="submit" class="btn btn-success btn-sm">
                             Archivar
                         </button>
