@@ -32,7 +32,8 @@ def crear_hoja_ruta(form_data):
             id_usuario=form_data.get("destino"),
             id_subdivision=form_data.get("subdivision"),
             fecha_registro=datetime.now(),
-            estado="pendiente",
+            plazo_maximo=5,
+            estado="No_Recibido",
         )
 
         # 3️⃣ Agregar instrucciones seleccionadas
