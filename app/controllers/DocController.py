@@ -28,6 +28,8 @@ def crear_hoja_ruta(form_data):
             num_hr=num_hr,
             cite=form_data.get("cite"),
             remitente=form_data.get("remitente"),
+            asunto=form_data.get("asunto"),
+
             codigo_ventanilla=form_data.get("codigo_ventanilla"),
             id_usuario=form_data.get("destino"),
             id_subdivision=form_data.get("subdivision"),

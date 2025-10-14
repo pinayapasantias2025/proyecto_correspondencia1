@@ -1,0 +1,67 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Listado de Hojas de Ruta Registrados y Enviados</h2>
+
+    <div class="mb-3 text-end">
+        <a href="{{ url_for('doc.create') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Hoja de Ruta
+        </a>
+    </div>
+
+    {% if documentos %}
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>#H.R.</th>
+                    <th>Remitente</th>
+                    <th>Destinatario</th>
+                    <th>Referencia</th>
+                    <th>Fecha Derivado</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for doc in documentos %}
+                <tr>
+                    <td>{{ doc.id }}</td>
+                    <td>{{ doc.remitente }}</td>
+                    <td>
+                        {% if doc.subdivision %}
+                            {{ doc.subdivision.division.nombre }} - {{ doc.subdivision.nombre }}
+                        {% else %}
+                            Sin asignar
+                        {% endif %}
+                    </td>
+                    <td>{{ doc.asunto }}</td>
+                    <td>{{ doc.fecha_registro.strftime('%d/%m/%Y %H:%M') if doc.fecha_registro else '—' }}</td>
+                    <td>{{ doc.estado }}</td>
+                    <td>
+                        <a href="{{ url_for('enviados.imprimir', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-print"></i> Imprimir
+                        </a>
+
+                        <a href="{{ url_for('enviados.derivar_copia', doc_id=doc.id) }}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-copy"></i> Derivar copia
+                        </a>
+
+                        <a href="{{ url_for('enviados.cancelar', doc_id=doc.id) }}" class="btn btn-sm btn-danger"
+                        onclick="return confirm('¿Seguro que deseas cancelar la hoja de ruta HR#{{ doc.num_hr }}?');">
+                            <i class="fas fa-ban"></i> Cancelar
+                        </a>
+                    </td>
+
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No se encontraron hojas de ruta registradas.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

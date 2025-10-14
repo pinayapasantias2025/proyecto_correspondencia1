@@ -5,3 +5,4 @@ from .Clasificacion import Clasificacion
 from .Division import Division
 from .Subdivision import Subdivision
 from .Instruccion import Instruccion, documentacion_instrucciones
+from .DocumentacionClasificacion import DocumentacionClasificacion

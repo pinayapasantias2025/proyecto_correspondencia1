@@ -1,0 +1,67 @@
+{% extends "layouts/base.html" %}
+{% block title %}Derivar Copia{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-primary">📄 Derivar Copia de Hoja de Ruta HR#{{ doc.num_hr }}</h2>
+
+    <form method="POST" action="{{ url_for('enviados.derivar_copia', doc_id=doc.id) }}">
+        <div class="mb-3">
+            <label class="form-label fw-bold">CITE:</label>
+            <input type="text" class="form-control" value="{{ doc.cite }}" readonly>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Remitente:</label>
+            <input type="text" class="form-control" value="{{ doc.remitente }}" readonly>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">División destino:</label>
+            <select name="division" id="division" class="form-select" required>
+                <option value="">-- Seleccione una división --</option>
+                {% for division in divisiones %}
+                <option value="{{ division.id }}">{{ division.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Subdivisión destino:</label>
+            <select name="subdivision" id="subdivision" class="form-select" required>
+                <option value="">-- Seleccione una subdivisión --</option>
+            </select>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('enviados.list_enviados') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-share-square"></i> Derivar Copia
+            </button>
+        </div>
+    </form>
+</div>
+
+<!-- Script para cargar subdivisiones dinámicamente -->
+<script>
+document.getElementById('division').addEventListener('change', async function() {
+    const divisionId = this.value;
+    const subdivisionSelect = document.getElementById('subdivision');
+    subdivisionSelect.innerHTML = '<option value="">Cargando...</option>';
+
+    if (divisionId) {
+        const response = await fetch(`/division/get_subdivisiones/${divisionId}`);
+        const data = await response.json();
+
+        subdivisionSelect.innerHTML = '<option value="">-- Seleccione una subdivisión --</option>';
+        data.forEach(sub => {
+            subdivisionSelect.innerHTML += `<option value="${sub.id}">${sub.nombre}</option>`;
+        });
+    } else {
+        subdivisionSelect.innerHTML = '<option value="">-- Seleccione una subdivisión --</option>';
+    }
+});
+</script>
+{% endblock %}

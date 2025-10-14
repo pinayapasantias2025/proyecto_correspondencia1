@@ -26,15 +26,14 @@
                 <td>{{ doc.fecha_limite.strftime('%d/%m/%Y %H:%M') }}</td>
                 <td>{{ doc.cite }}</td>
                 <td>{{ doc.estado }}</td>
-                <td>
-                    <form action="{{ url_for('pendientes.archivar_documento', id=doc.id) }}" 
-                        method="POST" 
-                        onsubmit="return confirmarRecepcion('{{ doc.num_hr }}')">
-                        <button type="submit" class="btn btn-success btn-sm">
-                            Archivar
-                        </button>
-                    </form>
+                <td class="text-center">
+                    <a href="{{ url_for('pendientes.archivar_documento', id=doc.id) }}" 
+                    class="btn btn-sm btn-secondary" 
+                    title="Archivar">
+                        <i class="fas fa-archive"></i> Archivar
+                    </a>
                 </td>
+
             </tr>
             {% endfor %}
         </tbody>

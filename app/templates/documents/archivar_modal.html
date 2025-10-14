@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+{% block title %}Archivar Hoja de Ruta{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-lg p-4">
+        <h4 class="text-center text-primary mb-3">
+            📦 Archivar Hoja de Ruta HR#{{ doc.num_hr }}
+        </h4>
+
+        <form method="POST" action="{{ url_for('pendientes.archivar_documento', id=doc.id) }}">
+            <div class="mb-3">
+                <label for="id_clasificacion" class="form-label fw-bold">Seleccionar archivo destino:</label>
+                <select name="id_clasificacion" id="id_clasificacion" class="form-select" required>
+                    <option value="">-- Seleccione una clasificación --</option>
+                    {% for clasif in clasificaciones %}
+                    <option value="{{ clasif.id }}">{{ clasif.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label for="descripcion" class="form-label fw-bold">Motivo / descripción del archivo:</label>
+                <textarea name="descripcion" id="descripcion" class="form-control" rows="4"
+                          placeholder="Explique brevemente por qué se archiva este documento..." required></textarea>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('pendientes.list_pendientes') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Cancelar
+                </a>
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-archive"></i> Archivar Documento
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

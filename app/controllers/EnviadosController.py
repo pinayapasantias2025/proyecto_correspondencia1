@@ -9,7 +9,7 @@ class EnviadosController:
     @staticmethod
     def list_enviados():
         documentos = Documentacion.query.order_by(Documentacion.id.desc()).all()
-        return render_template("documents/list.html", documentos=documentos)
+        return render_template("documents/list_enviados.html", documentos=documentos)
 
     # -----------------------
     # IMPRIMIR DOCUMENTO
@@ -18,7 +18,7 @@ class EnviadosController:
     def imprimir(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         # Aquí podrías generar un PDF o mostrar una vista imprimible
-        return render_template("enviados/imprimir.html", doc=doc)
+        return render_template("documents/imprimir.html", doc=doc)
 
     # -----------------------
     # DERIVAR COPIA DEL DOCUMENTO

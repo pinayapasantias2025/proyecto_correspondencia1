@@ -9,6 +9,8 @@ from app.models.Instruccion import Instruccion, documentacion_instrucciones
 from app.models.Documentacion import Documentacion
 from app.models.Notificacion import Notificacion
 from sqlalchemy import text   # 🔹 Importar text
+from app.models.DocumentacionClasificacion import DocumentacionClasificacion  # ✅ nuevo
+
 
 # Crear la app
 app = create_app()
@@ -16,7 +18,7 @@ app = create_app()
 with app.app_context():
     # 🔹 Desactivar constraints de foreign keys
     #db.session.execute(text("SET FOREIGN_KEY_CHECKS = 0;"))
-    #db.drop_all()
+    db.drop_all()
     #db.session.execute(text("SET FOREIGN_KEY_CHECKS = 1;"))
     #db.session.commit()
     #print("⚠️ Todas las tablas eliminadas")

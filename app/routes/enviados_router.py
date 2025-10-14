@@ -5,7 +5,7 @@ from app.controllers.EnviadosController import EnviadosController
 enviados_bp = Blueprint("enviados", __name__, url_prefix="/enviados")
 
 # Listar documentos enviados
-enviados_bp.route("/", methods=["GET"])(EnviadosController.list_enviados)
+enviados_bp.route("/list", methods=["GET"])(EnviadosController.list_enviados)
 
 # Imprimir documento
 enviados_bp.route("/imprimir/<int:doc_id>")(EnviadosController.imprimir)

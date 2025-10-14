@@ -7,8 +7,12 @@ class Clasificacion(db.Model):
     nombre = db.Column(db.String(100), nullable=False)
     descripcion = db.Column(db.String(200))
 
-    # Relaciones
-    documentaciones = db.relationship("Documentacion", back_populates="clasificacion")
+    # Relación N:M con Documentacion (a través de tabla intermedia)
+    documentos_asociados = db.relationship(
+        "DocumentacionClasificacion",
+        back_populates="clasificacion",
+        cascade="all, delete-orphan"
+    )
 
     def __repr__(self):
         return f"<Clasificacion {self.nombre}>"

@@ -1,0 +1,32 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary mb-0">Archivos Clasificados</h2>
+        <a href="{{ url_for('archivados.crear_archivo') }}" class="btn btn-success">
+            <i class="fas fa-plus-circle"></i> Crear nuevo archivo
+        </a>
+    </div>
+
+    {% if clasificaciones %}
+        <div class="row">
+            {% for c in clasificaciones %}
+            <div class="col-md-4 mb-4">
+                <div class="card shadow-sm border-0 h-100">
+                    <div class="card-body">
+                        <h5 class="card-title text-dark fw-bold">{{ c.nombre }}</h5>
+                        <p class="card-text text-muted">{{ c.descripcion }}</p>
+                        <a href="{{ url_for('archivados.abrir_archivo', id_clasificacion=c.id) }}" 
+                            class="btn btn-outline-primary w-100">
+                            Abrir
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center mt-4">No hay archivos clasificados.</div>
+    {% endif %}
+</div>
+{% endblock %}
