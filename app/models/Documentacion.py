@@ -5,7 +5,7 @@ class Documentacion(db.Model):
     __tablename__ = "documentacion"
 
     id = db.Column(db.Integer, primary_key=True)
-    num_hr = db.Column(db.String(50), unique=True, nullable=False)
+    num_hr = db.Column(db.String(50), nullable=False)
     cite = db.Column(db.String(100), nullable=False)
     asunto = db.Column(db.String(150), nullable=False)
     estado = db.Column(db.String(50), default="pendiente")

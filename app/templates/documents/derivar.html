@@ -1,0 +1,52 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Derivar Hoja de Ruta HR#{{ doc.num_hr }}</h3>
+    <form method="POST">
+        <div class="mb-3">
+            <label for="division">División Destino</label>
+            <select name="division" id="division" class="form-select" required>
+                <option value="">Seleccione una división</option>
+                {% for d in divisiones %}
+                <option value="{{ d.id }}">{{ d.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="subdivision">Subdivisión</label>
+            <select name="subdivision" id="subdivision" class="form-select">
+                <option value="">Seleccione una subdivisión</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>Instrucciones</label><br>
+            {% for instr in instrucciones %}
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="instrucciones" value="{{ instr.id }}">
+                <label class="form-check-label">{{ instr.nom_inst }}</label>
+            </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-success">Derivar</button>
+        <a href="{{ url_for('pendientes.list_pendientes') }}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+
+<script>
+document.getElementById('division').addEventListener('change', function() {
+    const divisionId = this.value;
+    fetch(`/division/get_subdivisiones/${divisionId}`)
+        .then(res => res.json())
+        .then(data => {
+            const subSelect = document.getElementById('subdivision');
+            subSelect.innerHTML = '<option value="">Seleccione una subdivisión</option>';
+            data.forEach(s => {
+                subSelect.innerHTML += `<option value="${s.id}">${s.nombre}</option>`;
+            });
+        });
+});
+</script>
+{% endblock %}

@@ -31,14 +31,15 @@
                     class="btn btn-sm btn-secondary" 
                     title="Archivar">
                         <i class="fas fa-archive"></i> Archivar
-                    </a>
-                    <a href="{{ url_for('enviados.imprimir', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
-                            <i class="fas fa-print"></i> Historial
+                    <a href="{{ url_for('pendientes.historial_documento', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
+
+                        <i class="fas fa-history"></i> Historial
                     </a>
 
-                    <a href="{{ url_for('enviados.derivar_copia', doc_id=doc.id) }}" class="btn btn-sm btn-warning">
-                            <i class="fas fa-copy"></i> Derivar
+                    <a href="{{ url_for('pendientes.derivar_documento', doc_id=doc.id) }}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-share"></i> Derivar
                     </a>
+
 
                 </td>
                 

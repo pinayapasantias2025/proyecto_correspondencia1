@@ -1,0 +1,50 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h3>Historial de Hoja de Ruta {{ doc.num_hr }}</h3>
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Fecha</th>
+                <th>Remitente</th>
+                <th>Destinatario</th>
+                <th>Asunto</th>
+                <th>Instrucciones</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in historial %}
+            <tr>
+                <td>{{ h.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ h.remitente }}</td>
+                <td>
+                        {{ h.usuario.nombre }}<br>
+                        {% if h.subdivision %}
+                            {{ h.subdivision.division.nombre }}<br>
+                            {{ h.subdivision.nombre }}
+                        {% else %}
+                            *Sin asignar*
+                        {% endif %}
+                    </td>
+                <td>{{ h.asunto }}</td>
+                <td>
+                    {% if h.instrucciones %}
+                        <ul class="mb-0">
+                        {% for i in h.instrucciones %}
+                            <li>{{ i.nom_inst }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <em>Sin instrucciones</em>
+                    {% endif %}
+                </td>
+                <td>{{ h.estado }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ url_for('pendientes.list_pendientes') }}" class="btn btn-secondary mt-3">Volver</a>
+</div>
+{% endblock %}
