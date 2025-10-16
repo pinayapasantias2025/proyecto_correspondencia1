@@ -1,6 +1,10 @@
 from flask import render_template, request, redirect, url_for, flash
 from app.models.Documentacion import Documentacion
+from app.models.Division import Division
+from app.models.Subdivision import Subdivision
 from app.extensions import db
+from datetime import datetime
+
 
 class EnviadosController:
     # -----------------------
@@ -17,8 +21,8 @@ class EnviadosController:
     @staticmethod
     def imprimir(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
-        # Aquí podrías generar un PDF o mostrar una vista imprimible
-        return render_template("documents/imprimir.html", doc=doc)
+        instrucciones = doc.instrucciones  # relación many-to-many
+        return render_template("documents/imprimir.html", doc=doc, instrucciones=instrucciones)
 
     # -----------------------
     # DERIVAR COPIA DEL DOCUMENTO
@@ -26,28 +30,53 @@ class EnviadosController:
     @staticmethod
     def derivar_copia(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
-        if request.method == "POST":
-            nueva_division = request.form["division"]
-            nueva_subdivision = request.form["subdivision"]
+        divisiones = Division.query.all()
 
-            # Crear una copia del documento
+        if request.method == "POST":
+            id_division = request.form.get("division")
+            id_subdivision = request.form.get("subdivision")
+
+            if not id_subdivision:
+                flash("⚠️ Debe seleccionar una subdivisión antes de derivar la copia.", "warning")
+                return redirect(url_for("enviados.derivar_copia", doc_id=doc.id))
+
+            # Obtener el número base (sin el sufijo -C)
+            base_num_hr = doc.num_hr.split("-C")[0]
+
+            # Buscar el siguiente número de copia disponible
+            contador = 1
+            nuevo_num_hr = f"{base_num_hr}-C{contador}"
+
+            while Documentacion.query.filter_by(num_hr=nuevo_num_hr).first():
+                contador += 1
+                nuevo_num_hr = f"{base_num_hr}-C{contador}"
+
+            # Crear la copia derivada
             copia = Documentacion(
-                num_hr=doc.num_hr,
+                num_hr=nuevo_num_hr,
                 cite=doc.cite,
-                referencia=doc.referencia,
-                fecha_registro=doc.fecha_registro,
+                asunto=doc.asunto,
+                estado="No_Recibido",
+                plazo_maximo=doc.plazo_maximo,
+                fecha_registro=datetime.now(),
                 remitente=doc.remitente,
-                destinatario=doc.destinatario,
-                estado="Derivado (Copia)",
-                division=nueva_division,
-                subdivision=nueva_subdivision
+                codigo_ventanilla=doc.codigo_ventanilla,
+                id_subdivision=id_subdivision,
+                id_usuario=doc.id_usuario
             )
-            db.session.add(copia)
-            db.session.commit()
-            flash(f"📄 Copia derivada correctamente a {nueva_division}/{nueva_subdivision}")
+
+            try:
+                db.session.add(copia)
+                db.session.commit()
+                flash(f"✅ Copia derivada correctamente como {nuevo_num_hr}", "success")
+            except Exception as e:
+                db.session.rollback()
+                flash(f"❌ Error al crear la copia: {str(e)}", "danger")
+
             return redirect(url_for("enviados.list_enviados"))
 
-        return render_template("enviados/derivar_copia.html", doc=doc)
+        # Renderizar formulario de derivación
+        return render_template("documents/derivar_copia.html", doc=doc, divisiones=divisiones)
 
     # -----------------------
     # CANCELAR DOCUMENTO
@@ -57,7 +86,5 @@ class EnviadosController:
         doc = Documentacion.query.get_or_404(doc_id)
         doc.estado = "Cancelado"
         db.session.commit()
-        flash(f"❌ Hoja de ruta HR#{doc.num_hr} cancelada correctamente")
-         # 🔁 Volver a la lista existente (documents/list.html)
+        flash(f"❌ Hoja de ruta HR#{doc.num_hr} cancelada correctamente", "info")
         return redirect(url_for("enviados.list_enviados"))
-

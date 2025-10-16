@@ -5,8 +5,8 @@
 <div class="container mt-4">
     <div class="card shadow-lg p-4">
         <div class="text-center mb-4">
-            <h3>📑 Hoja de Ruta HR#{{ doc.num_hr }}</h3>
-            <p><strong>Estado:</strong> {{ doc.estado }}</p>
+            <h3>📑 Hoja de Ruta {{ doc.num_hr }}</h3>
+            {#<p><strong>Estado:</strong> {{ doc.estado }}</p>#}
         </div>
 
         <table class="table table-bordered">
@@ -29,29 +29,51 @@
             <tr>
             <th>DESTINATARIO</th>
             <td>
+                    {{ doc.usuario.nombre }}<br>
                     {{ doc.subdivision.division.nombre if doc.subdivision and doc.subdivision.division else 'N/A' }}<br>
                     {{ doc.subdivision.nombre if doc.subdivision else 'N/A' }}
                 </td>
             </tr>
             <tr>
-                <th>Subdivisión</th>
-                <td>{{ doc.subdivision.nombre if doc.subdivision else 'N/A' }}</td>
+            <th>INSTRUCCIONES</th>
+            <td>
+                {% for inst in instrucciones %}
+                    {{ inst.nom_inst }}<br>  
+                {% else %}
+                    No tiene instrucciones asignadas
+                {% endfor %}
+            </td>
             </tr>
-            
+
+            {# comentario
             <tr>
                 <th>Plazo Máximo</th>
                 <td>{{ doc.plazo_maximo or 'Sin plazo' }} días</td>
             </tr>
+            #}
+            <tr>    
+                <td>RECIBIDO <br> Sello/Firma <br> Fecha : {{ doc.fecha_recepcion }}</td>
+                
+                <td>DEVUELTO <br> Sello/Firma <br> Fecha : {{ doc.fecha_recepcion }}</td>
+            </tr>
+            <tr>    
+                <td><br><br><br></td>
+                
+                <td></td>
+            </tr>
         </table>
 
-        <div class="text-center mt-4">
-            <button onclick="window.print()" class="btn btn-primary">
-                <i class="fas fa-print"></i> Imprimir
-            </button>
+        
+    </div>
+</div>
+
+<div class="text-center mt-4">
+            
             <a href="{{ url_for('enviados.list_enviados') }}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Volver
             </a>
-        </div>
-    </div>
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print"></i> Imprimir
+            </button>
 </div>
 {% endblock %}

@@ -10,23 +10,32 @@
             <label for="remitente" class="form-label">Remitente</label>
             <input type="text" class="form-control" id="remitente" name="remitente" required>
         </div>
-
-        <!-- Asunto / Referencia -->
+        <!-- Código de ventanilla -->
         <div class="mb-3">
-            <label for="asunto" class="form-label">Asunto / Referencia</label>
-            <input type="text" class="form-control" id="asunto" name="asunto" required>
+            <label for="codigo_ventanilla" class="form-label">Código de ventanilla</label>
+            <input type="text" class="form-control" id="codigo_ventanilla" name="codigo_ventanilla">
         </div>
-
         <!-- CITE -->
         <div class="mb-3">
             <label for="cite" class="form-label">CITE</label>
             <input type="text" class="form-control" id="cite" name="cite" required>
         </div>
 
-        <!-- Código de ventanilla -->
+        <!-- Asunto / Referencia -->
         <div class="mb-3">
-            <label for="codigo_ventanilla" class="form-label">Código de ventanilla</label>
-            <input type="text" class="form-control" id="codigo_ventanilla" name="codigo_ventanilla">
+            <label for="asunto" class="form-label">Asunto / Referencia</label>
+            <input type="text" class="form-control" id="asunto" name="asunto" required>
+        </div>
+        
+        <!-- Destino (usuario) -->
+        <div class="mb-3">
+            <label for="destino" class="form-label">Destino (Usuario)</label>
+            <select class="form-select" id="destino" name="destino" required>
+                <option value="" disabled selected>Seleccione usuario</option>
+                {% for user in usuarios %}
+                    <option value="{{ user.id }}">{{ user.nombre }}</option>
+                {% endfor %}
+            </select>
         </div>
 
         <!-- División -->
@@ -48,16 +57,7 @@
             </select>
         </div>
 
-        <!-- Destino (usuario) -->
-        <div class="mb-3">
-            <label for="destino" class="form-label">Destino (Usuario)</label>
-            <select class="form-select" id="destino" name="destino" required>
-                <option value="" disabled selected>Seleccione usuario</option>
-                {% for user in usuarios %}
-                    <option value="{{ user.id }}">{{ user.nombre }}</option>
-                {% endfor %}
-            </select>
-        </div>
+        
 
         <!-- Instrucciones -->
         <div class="mb-3">

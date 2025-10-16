@@ -32,7 +32,16 @@
                     title="Archivar">
                         <i class="fas fa-archive"></i> Archivar
                     </a>
+                    <a href="{{ url_for('enviados.imprimir', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-print"></i> Historial
+                    </a>
+
+                    <a href="{{ url_for('enviados.derivar_copia', doc_id=doc.id) }}" class="btn btn-sm btn-warning">
+                            <i class="fas fa-copy"></i> Derivar
+                    </a>
+
                 </td>
+                
 
             </tr>
             {% endfor %}

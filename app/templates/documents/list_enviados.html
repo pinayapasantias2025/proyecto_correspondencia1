@@ -26,13 +26,15 @@
             <tbody>
                 {% for doc in documentos %}
                 <tr>
-                    <td>{{ doc.id }}</td>
+                    <td>{{ doc.num_hr }}</td>
                     <td>{{ doc.remitente }}</td>
                     <td>
+                        {{ doc.usuario.nombre }}<br>
                         {% if doc.subdivision %}
-                            {{ doc.subdivision.division.nombre }} - {{ doc.subdivision.nombre }}
+                            {{ doc.subdivision.division.nombre }}<br>
+                            {{ doc.subdivision.nombre }}
                         {% else %}
-                            Sin asignar
+                            *Sin asignar*
                         {% endif %}
                     </td>
                     <td>{{ doc.asunto }}</td>
