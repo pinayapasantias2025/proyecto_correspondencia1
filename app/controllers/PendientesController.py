@@ -7,6 +7,7 @@ from app.models.Division import Division
 from app.models.Subdivision import Subdivision
 from app.models.Instruccion import Instruccion
 from app.extensions import db
+from app.models.User import User 
 
 
 class PendientesController:
@@ -66,6 +67,7 @@ class PendientesController:
         doc_original = Documentacion.query.get_or_404(doc_id)
         divisiones = Division.query.all()
         instrucciones = Instruccion.query.all()
+        usuarios = User.query.all()  #  lista de usuarios para el select
 
         if request.method == "POST":
             exito, mensaje = PendientesController.crear_derivacion(doc_original, request.form)
@@ -80,7 +82,8 @@ class PendientesController:
             "documents/derivar.html",
             doc=doc_original,
             divisiones=divisiones,
-            instrucciones=instrucciones
+            instrucciones=instrucciones,
+            usuarios=usuarios
         )
 
     # -----------------------
@@ -93,20 +96,26 @@ class PendientesController:
         usando el mismo número de hoja de ruta (num_hr)
         """
         try:
+            # Recuperar el nuevo destinatario del formulario
+            id_destinatario = form_data.get("destinatario")
+            if not id_destinatario:
+                return False, "Debe seleccionar un destinatario."
+
+            # Crear la nueva hoja derivada
             nueva_deriv = Documentacion(
                 num_hr=doc_original.num_hr,  # mismo número HR
-                cite=form_data.get("cite") or doc_original.cite,
-                remitente=form_data.get("remitente") or doc_original.remitente,
-                asunto=form_data.get("asunto") or doc_original.asunto,
-                codigo_ventanilla=form_data.get("codigo_ventanilla") or doc_original.codigo_ventanilla,
-                id_usuario=form_data.get("destino"),
+                cite=doc_original.cite,
+                remitente=doc_original.id_usuario,  # el remitente actual
+                id_usuario=id_destinatario,        # nuevo destinatario
+                asunto=doc_original.asunto,
+                codigo_ventanilla=doc_original.codigo_ventanilla,
                 id_subdivision=form_data.get("subdivision"),
                 fecha_registro=datetime.now(),
-                plazo_maximo=form_data.get("plazo_maximo") or doc_original.plazo_maximo,
-                estado="Derivado",
+                plazo_maximo=doc_original.plazo_maximo,
+                estado="No_Recibido",
             )
 
-            # Instrucciones seleccionadas
+            # Agregar instrucciones seleccionadas
             instrucciones_ids = form_data.getlist("instrucciones")
             if instrucciones_ids:
                 for inst_id in instrucciones_ids:
@@ -114,9 +123,14 @@ class PendientesController:
                     if instruccion:
                         nueva_deriv.instrucciones.append(instruccion)
 
+            # Cambiar estado del documento original
+            doc_original.estado = "Derivado"
+            doc_original.fecha_derivado = datetime.now()
+
             db.session.add(nueva_deriv)
             db.session.commit()
-            return True, f"Se creó derivación para HR#{doc_original.num_hr}"
+
+            return True, f"Se derivó correctamente la HR#{doc_original.num_hr}"
 
         except Exception as e:
             db.session.rollback()

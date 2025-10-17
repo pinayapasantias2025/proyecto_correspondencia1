@@ -12,8 +12,11 @@ class EnviadosController:
     # -----------------------
     @staticmethod
     def list_enviados():
-        documentos = Documentacion.query.order_by(Documentacion.id.desc()).all()
+        documentos = Documentacion.query.filter_by(estado='No_Recibido').order_by(Documentacion.id.desc()).all()
         return render_template("documents/list_enviados.html", documentos=documentos)
+
+
+
 
     # -----------------------
     # IMPRIMIR DOCUMENTO

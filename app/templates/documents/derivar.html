@@ -1,8 +1,21 @@
 {% extends "layouts/base.html" %}
 {% block content %}
 <div class="container mt-4">
-    <h3>Derivar Hoja de Ruta HR#{{ doc.num_hr }}</h3>
+    <h3>Derivar Hoja de Ruta {{ doc.num_hr }}</h3>
     <form method="POST">
+
+
+         <!-- nuevo destinatario -->
+        <div class="mb-3">
+            <label for="destino" class="form-label">Destino (Usuario)</label>
+            <select class="form-select" id="destino" name="destinatario" required>
+                <option value="" disabled selected>Seleccione usuario</option>
+                {% for user in usuarios %}
+                    <option value="{{ user.id }}">{{ user.nombre }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
         <div class="mb-3">
             <label for="division">División Destino</label>
             <select name="division" id="division" class="form-select" required>

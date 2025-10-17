@@ -18,7 +18,7 @@
 <body class="sb-nav-fixed">
     <!-- Navbar -->
     <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
-        <a class="navbar-brand ps-3" href="{{ url_for('main.index') }}">DEPARTAMENTO IV ADMINISTRATIVO</a>
+        <a class="navbar-brand ps-3" href="{{ url_for('main.index') }}">INICIO</a>
         <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle">
             <i class="fas fa-bars"></i>
         </button>
@@ -54,7 +54,7 @@
             <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                 <div class="sb-sidenav-menu">
                     <div class="nav">
-                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <div class="sb-sidenav-menu-heading">DEPARTAMENTO IV ADMINISTRATIVO</div>
                         
 
                                                     <!-- SECCIÓN DE ESTADOS DE DOCUMENTOS -->
@@ -112,7 +112,7 @@
                             <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
                             Charts
                         </a>
-                        <a class="nav-link" href="#">
+                        <a class="nav-link" href="{{ url_for('doc.list') }}">
                             <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
                             Tables
                         </a>
