@@ -14,7 +14,7 @@ def create():
         flash(message, "success" if success else "danger")
 
         if success:
-            return redirect(url_for("doc.list"))
+            return redirect(url_for("enviados.list_enviados"))
         else:
             return redirect(url_for("doc.create"))
 

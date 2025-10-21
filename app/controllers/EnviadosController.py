@@ -4,6 +4,9 @@ from app.models.Division import Division
 from app.models.Subdivision import Subdivision
 from app.extensions import db
 from datetime import datetime
+from flask import send_file, flash, redirect, url_for
+import os
+from app.utils.hoja_ruta_generator import generar_hoja_ruta_word
 
 
 class EnviadosController:
@@ -27,6 +30,29 @@ class EnviadosController:
         instrucciones = doc.instrucciones  # relación many-to-many
         return render_template("documents/imprimir.html", doc=doc, instrucciones=instrucciones)
 
+    
+    # -----------------------
+    # DESCARGAR HOJA DE RUTA WORD
+    # -----------------------
+    @staticmethod
+    def generar_word(doc_id):
+        doc = Documentacion.query.get_or_404(doc_id)
+
+        try:
+            archivo_generado = generar_hoja_ruta_word(doc)
+            flash("✅ Documento Word generado exitosamente.", "success")
+
+            # Si quieres que el usuario lo descargue manualmente desde una carpeta pública:
+            nombre_archivo = os.path.basename(archivo_generado)
+            flash(f"📄 Archivo disponible: {nombre_archivo}", "info")
+
+            return redirect(url_for("doc.list"))  # o 'enviados.list_enviados'
+        except Exception as e:
+            flash(f"❌ Error al generar el documento Word: {str(e)}", "danger")
+            return redirect(url_for("doc.list"))
+
+    
+    
     # -----------------------
     # DERIVAR COPIA DEL DOCUMENTO
     # -----------------------
@@ -91,3 +117,29 @@ class EnviadosController:
         db.session.commit()
         flash(f"❌ Hoja de ruta HR#{doc.num_hr} cancelada correctamente", "info")
         return redirect(url_for("enviados.list_enviados"))
+
+    # -----------------------
+    # EDITAR DOCUMENTO (HOJA DE RUTA)
+    # -----------------------
+    @staticmethod
+    def editar(doc_id):
+        doc = Documentacion.query.get_or_404(doc_id)
+        divisiones = Division.query.all()
+        subdivisiones = Subdivision.query.filter_by(id_division=doc.subdivision.id_division).all() if doc.subdivision else []
+
+        if request.method == "POST":
+            doc.remitente = request.form.get("remitente")
+            doc.codigo_ventanilla = request.form.get("codigo_ventanilla") or None
+            doc.cite = request.form.get("cite") or None
+            doc.asunto = request.form.get("asunto")
+            doc.id_subdivision = request.form.get("subdivision")
+
+            try:
+                db.session.commit()
+                flash("✅ Hoja de ruta actualizada correctamente.", "success")
+                return redirect(url_for("enviados.list_enviados"))
+            except Exception as e:
+                db.session.rollback()
+                flash(f"❌ Error al actualizar: {str(e)}", "danger")
+
+        return render_template("documents/editar.html", doc=doc, divisiones=divisiones, subdivisiones=subdivisiones)

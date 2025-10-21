@@ -1,0 +1,88 @@
+{% extends "layouts/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Editar Hoja de Ruta HR#{{ doc.num_hr }}</h2>
+
+    <form method="POST">
+        <!-- Remitente -->
+        <div class="mb-3">
+            <label for="remitente" class="form-label">Remitente</label>
+            <input type="text" class="form-control" id="remitente" name="remitente" value="{{ doc.remitente }}" required>
+        </div>
+
+        <!-- Código de ventanilla -->
+        <div class="mb-3">
+            <label for="codigo_ventanilla" class="form-label">Código de ventanilla</label>
+            <input type="text" class="form-control" id="codigo_ventanilla" name="codigo_ventanilla"
+                   value="{{ doc.codigo_ventanilla or '' }}">
+        </div>
+
+        <!-- CITE -->
+        <div class="mb-3">
+            <label for="cite" class="form-label">CITE</label>
+            <input type="text" class="form-control" id="cite" name="cite"
+                   value="{{ doc.cite or '' }}">
+        </div>
+
+        <!-- Asunto -->
+        <div class="mb-3">
+            <label for="asunto" class="form-label">Asunto / Referencia</label>
+            <input type="text" class="form-control" id="asunto" name="asunto" value="{{ doc.asunto }}" required>
+        </div>
+
+        <!-- División -->
+        <div class="mb-3">
+            <label for="division" class="form-label">División</label>
+            <select class="form-select" id="division" name="division" required>
+                <option value="" disabled>Seleccione división</option>
+                {% for div in divisiones %}
+                    <option value="{{ div.id }}" {% if doc.subdivision and div.id == doc.subdivision.id_division %}selected{% endif %}>
+                        {{ div.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Subdivisión -->
+        <div class="mb-3">
+            <label for="subdivision" class="form-label">Subdivisión</label>
+            <select class="form-select" id="subdivision" name="subdivision" required>
+                {% for sub in subdivisiones %}
+                    <option value="{{ sub.id }}" {% if doc.id_subdivision == sub.id %}selected{% endif %}>
+                        {{ sub.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="d-flex justify-content-end">
+            <a href="{{ url_for('enviados.list_enviados') }}" class="btn btn-secondary me-2">Cancelar</a>
+            <button type="submit" class="btn btn-success">Guardar Cambios</button>
+        </div>
+    </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const divisionSelect = document.getElementById("division");
+    const subdivisionSelect = document.getElementById("subdivision");
+
+    divisionSelect.addEventListener("change", function() {
+        const divisionId = this.value;
+
+        fetch(`/division/get_subdivisiones/${divisionId}`)
+            .then(response => response.json())
+            .then(data => {
+                subdivisionSelect.innerHTML = '';
+                data.forEach(sub => {
+                    let option = document.createElement("option");
+                    option.value = sub.id;
+                    option.textContent = sub.nombre;
+                    subdivisionSelect.appendChild(option);
+                });
+            });
+    });
+});
+</script>
+{% endblock %}
