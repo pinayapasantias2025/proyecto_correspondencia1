@@ -34,7 +34,8 @@ def crear_hoja_ruta(form_data):
             id_usuario=form_data.get("destino"),
             id_subdivision=form_data.get("subdivision"),
             fecha_registro=datetime.now(),
-            plazo_maximo=5,
+            plazo_maximo = form_data.get("plazo_maximo"),
+            #plazo_maximo=5,
             estado="No_Recibido",
         )
 

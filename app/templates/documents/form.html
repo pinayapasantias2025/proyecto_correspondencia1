@@ -57,7 +57,14 @@
                 <option value="" disabled selected>Seleccione subdivisión</option>
             </select>
         </div>
-
+        <!-- Plazo máximo (en días) -->
+        <div class="mb-3">
+            <label for="plazo_maximo" class="form-label">Plazo máximo para responder (en días)</label>
+            <input type="number" class="form-control" id="plazo_maximo" name="plazo_maximo" min="1" required>
+            <small class="form-text text-muted">
+                Ingrese la cantidad de días que tiene para emitir la respuesta.
+            </small>
+        </div>
         
 
         <!-- Instrucciones -->

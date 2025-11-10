@@ -38,7 +38,8 @@ def create_app():
         id='verificar_plazos',
         func=verificar_plazos,
         trigger='interval',
-        hours=1
+        seconds=10
+        #hours=1
     )
 
     # Importar modelos
