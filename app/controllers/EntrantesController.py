@@ -3,13 +3,19 @@ from app.models.Documentacion import Documentacion
 from app import db
 from datetime import datetime, timedelta
 
+from app.utils.decorators import login_required
+
+
 class EntrantesController:
+    
+    @login_required
     @staticmethod
     def list_entrantes():
         documentos = Documentacion.query.filter_by(estado='No_Recibido').all()
         return render_template('documents/list_entrantes.html', documentos=documentos)
 
     @staticmethod
+    @login_required
     def recibir_documento(id):
         doc = Documentacion.query.get_or_404(id)
         doc.estado = 'Recibido'

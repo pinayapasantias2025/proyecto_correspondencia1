@@ -8,12 +8,16 @@ from flask import send_file, flash, redirect, url_for
 import os
 from app.utils.hoja_ruta_generator import generar_hoja_ruta_word
 
+from app.utils.decorators import login_required
+
 
 class EnviadosController:
+    
     # -----------------------
     # LISTAR DOCUMENTOS ENVIADOS
     # -----------------------
     @staticmethod
+    @login_required
     def list_enviados():
         documentos = Documentacion.query.filter_by(estado='No_Recibido').order_by(Documentacion.id.desc()).all()
         return render_template("documents/list_enviados.html", documentos=documentos)
@@ -25,6 +29,7 @@ class EnviadosController:
     # IMPRIMIR DOCUMENTO
     # -----------------------
     @staticmethod
+    @login_required
     def imprimir(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         instrucciones = doc.instrucciones  # relación many-to-many
@@ -35,6 +40,7 @@ class EnviadosController:
     # DESCARGAR HOJA DE RUTA WORD
     # -----------------------
     @staticmethod
+    @login_required
     def generar_word(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
 
@@ -57,6 +63,7 @@ class EnviadosController:
     # DERIVAR COPIA DEL DOCUMENTO
     # -----------------------
     @staticmethod
+    @login_required
     def derivar_copia(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         divisiones = Division.query.all()
@@ -111,6 +118,7 @@ class EnviadosController:
     # CANCELAR DOCUMENTO
     # -----------------------
     @staticmethod
+    @login_required
     def cancelar(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         doc.estado = "Cancelado"
@@ -122,6 +130,7 @@ class EnviadosController:
     # EDITAR DOCUMENTO (HOJA DE RUTA)
     # -----------------------
     @staticmethod
+    @login_required
     def editar(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         divisiones = Division.query.all()

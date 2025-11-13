@@ -5,15 +5,20 @@ from app.models.DocumentacionClasificacion import DocumentacionClasificacion
 from app import db
 from datetime import datetime
 
+from app.utils.decorators import login_required
+
+
 class ArchivadosController:
 
     @staticmethod
+    @login_required
     def list_archivos():
         """Muestra todas las clasificaciones (carpetas) disponibles"""
         clasificaciones = Clasificacion.query.all()
         return render_template("documents/archivados.html", clasificaciones=clasificaciones)
 
     @staticmethod
+    @login_required
     def abrir_archivo(id_clasificacion):
         """Muestra los documentos archivados dentro de una clasificación"""
         clasificacion = Clasificacion.query.get_or_404(id_clasificacion)
@@ -36,6 +41,7 @@ class ArchivadosController:
         )
 
     @staticmethod
+    @login_required
     def desarchivar_documento(id):
         """Permite desarchivar un documento"""
         doc = Documentacion.query.get_or_404(id)
@@ -52,6 +58,7 @@ class ArchivadosController:
         return redirect(url_for("archivados.list_archivos"))
 
     @staticmethod
+    @login_required
     def crear_archivo():
         """Simula creación de un nuevo archivo."""
         # En producción, redirigiría a un formulario real

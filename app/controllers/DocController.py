@@ -4,6 +4,18 @@ from app.extensions import db
 from app.models.Documentacion import Documentacion
 from app.models.Instruccion import Instruccion
 
+from app.controllers.NotificacionController import crear_notificacion
+from datetime import timedelta
+
+def verificar_plazos():
+    documentos = Documentacion.query.all()
+    for doc in documentos:
+        if doc.plazo_maximo and doc.fecha_registro:
+            horas_restantes = (doc.fecha_registro + timedelta(days=doc.plazo_maximo) - datetime.now()).total_seconds() / 3600
+            if 0 < horas_restantes <= 24:
+                mensaje = f"⚠️ guardar mensaje:El documento {doc.num_hr} vence en menos de 24 horas."
+                crear_notificacion(mensaje, doc.id, doc.id_usuario)
+
 def generar_num_hr():
     """Genera un número de Hoja de Ruta secuencial"""
     ultimo = Documentacion.query.order_by(Documentacion.id.desc()).first()
@@ -55,3 +67,5 @@ def crear_hoja_ruta(form_data):
     except Exception as e:
         db.session.rollback()
         return False, f"Error al crear hoja de ruta: {str(e)}"
+
+

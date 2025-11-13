@@ -1,6 +1,19 @@
 {% extends "layouts/base.html" %}
 
 {% block content %}
+<div class="container mt-4">
+    <h2>🔔 Notificaciones</h2>
+    {% for n in notificaciones %}
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            {{ n.mensaje }}
+            <small class="text-muted">({{ n.fecha.strftime("%d/%m/%Y %H:%M") }})</small>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% else %}
+        <p>No hay notificaciones.</p>
+    {% endfor %}
+</div>
+
 <div class="container-fluid px-4">
     <h1 class="mt-4">Documentos Registrados</h1>
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -86,4 +99,28 @@
         new simpleDatatables.DataTable(tabla);
     }
 </script>
+
+
+
+
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/notificaciones.js') }}"></script>
+
+    
+
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+
+        socket.on("connect", () => {
+            console.log("✅ Conectado al servidor de notificaciones");
+        });
+
+        socket.on("alerta_documento", (data) => {
+            console.log("🔔 Nueva alerta:", data.mensaje);
+            alert(data.mensaje);
+        });
+    </script>
+
 {% endblock %}

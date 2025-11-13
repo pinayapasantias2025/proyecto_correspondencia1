@@ -9,8 +9,12 @@ from app.models.Instruccion import Instruccion
 from app.extensions import db
 from app.models.User import User 
 
+from app.utils.decorators import login_required
+
 
 class PendientesController:
+    
+    @login_required
     # -----------------------
     # LISTAR DOCUMENTOS PENDIENTES
     # -----------------------
@@ -23,6 +27,7 @@ class PendientesController:
     # ARCHIVAR DOCUMENTO
     # -----------------------
     @staticmethod
+    @login_required
     def archivar_documento(id):
         doc = Documentacion.query.get_or_404(id)
         clasificaciones = Clasificacion.query.all()
@@ -63,6 +68,7 @@ class PendientesController:
     # DERIVAR DOCUMENTO (crear nueva hoja pero mismo num_hr)
     # -----------------------
     @staticmethod
+    @login_required
     def derivar_documento(doc_id):
         doc_original = Documentacion.query.get_or_404(doc_id)
         divisiones = Division.query.all()
@@ -90,6 +96,7 @@ class PendientesController:
     # CREAR NUEVA DERIVACIÓN (reutiliza num_hr)
     # -----------------------
     @staticmethod
+    @login_required
     def crear_derivacion(doc_original, form_data):
         """
         Crea una nueva derivación (nuevo registro Documentacion)
@@ -140,6 +147,7 @@ class PendientesController:
     # HISTORIAL DEL DOCUMENTO (todas sus derivaciones)
     # -----------------------
     @staticmethod
+    @login_required
     def historial_documento(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         historial = Documentacion.query.filter_by(num_hr=doc.num_hr).order_by(Documentacion.fecha_registro.asc()).all()
