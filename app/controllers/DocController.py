@@ -1,12 +1,21 @@
 # app/controllers/DocController.py
+from flask import render_template, redirect, url_for, flash,  session
 from datetime import datetime
 from app.extensions import db
+from app.models.User import User
 from app.models.Documentacion import Documentacion
 from app.models.Instruccion import Instruccion
+
+from app.models.Division import Division
+from app.models.Subdivision import Subdivision
 
 from app.controllers.NotificacionController import crear_notificacion
 from datetime import timedelta
 
+from app.utils.decorators import login_required
+
+@staticmethod
+@login_required
 def verificar_plazos():
     documentos = Documentacion.query.all()
     for doc in documentos:
@@ -35,15 +44,41 @@ def crear_hoja_ruta(form_data):
         # 1️⃣ Generar número de hoja de ruta
         num_hr = generar_num_hr()
 
+        # Obtener IDs desde formulario
+        id_division = form_data.get("division")
+        id_subdivision = form_data.get("subdivision")
+
+        # Buscar división y subdivisión en BD
+        division = Division.query.get(id_division)
+        subdivision = Subdivision.query.get(id_subdivision)
+
+        id_usuario = None  # Valor por defecto si no se encuentra
+
+        if division and subdivision:
+            # Construir el username esperado
+            username_destino = f"{division.nombre}{subdivision.nombre}"
+
+            # Buscar al usuario cuyo username coincida
+            usuario = User.query.filter_by(nombre=username_destino).first()
+
+            if usuario:
+                id_usuario = usuario.id  # ID numérico
+            else:
+                id_usuario = None  # No encontrado
+        else:
+            id_usuario = None
+
         # 2️⃣ Crear objeto Documentacion
+        usuario_actual_id = session.get("usuario_id")
         nueva_doc = Documentacion(
             num_hr=num_hr,
             cite=form_data.get("cite"),
             remitente=form_data.get("remitente"),
+            id_user_rem=usuario_actual_id,
             asunto=form_data.get("asunto"),
 
             codigo_ventanilla=form_data.get("codigo_ventanilla"),
-            id_usuario=form_data.get("destino"),
+            id_usuario=id_usuario, 
             id_subdivision=form_data.get("subdivision"),
             fecha_registro=datetime.now(),
             plazo_maximo = form_data.get("plazo_maximo"),

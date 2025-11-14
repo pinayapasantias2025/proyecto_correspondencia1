@@ -15,7 +15,9 @@ class AuthController:
 
             user = User.query.filter_by(usuario=usuario).first()
             if user and bcrypt.check_password_hash(user.clave, password):
-                session["usuario"] = user.usuario
+                session["usuario"] = user.usuario       # nombre o username
+                session["usuario_id"] = user.id        # ID numérico (IMPORTANTE)
+                session["nombre"] = user.nombre       # nombre o username
                 flash(f"✅ Bienvenido {user.usuario}")
                 return redirect(url_for("main.index"))
             else:
@@ -28,6 +30,7 @@ class AuthController:
     @staticmethod
     def logout():
         session.pop("usuario", None)
+        session.pop("usuario_id", None)
         flash("Sesión cerrada")
         return redirect(url_for("auth.login"))
 

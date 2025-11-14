@@ -1,4 +1,4 @@
-from flask import render_template, request, redirect, url_for, flash
+from flask import render_template, request, redirect, url_for, flash, session
 from app.models.Documentacion import Documentacion
 from app.models.Division import Division
 from app.models.Subdivision import Subdivision
@@ -19,7 +19,9 @@ class EnviadosController:
     @staticmethod
     @login_required
     def list_enviados():
-        documentos = Documentacion.query.filter_by(estado='No_Recibido').order_by(Documentacion.id.desc()).all()
+        usuario_actual_id = session.get("usuario_id") #usuario actual
+
+        documentos = Documentacion.query.filter_by(estado='No_Recibido', id_user_rem=usuario_actual_id).order_by(Documentacion.id.desc()).all()
         return render_template("documents/list_enviados.html", documentos=documentos)
 
 

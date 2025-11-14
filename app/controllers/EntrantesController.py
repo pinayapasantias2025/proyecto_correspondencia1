@@ -1,4 +1,4 @@
-from flask import render_template, redirect, url_for, flash
+from flask import render_template, redirect, url_for, flash,  session
 from app.models.Documentacion import Documentacion
 from app import db
 from datetime import datetime, timedelta
@@ -11,7 +11,10 @@ class EntrantesController:
     @login_required
     @staticmethod
     def list_entrantes():
-        documentos = Documentacion.query.filter_by(estado='No_Recibido').all()
+        usuario_actual_id = session.get("usuario_id")
+
+
+        documentos = Documentacion.query.filter_by(estado='No_Recibido', id_usuario=usuario_actual_id).all()
         return render_template('documents/list_entrantes.html', documentos=documentos)
 
     @staticmethod

@@ -17,6 +17,7 @@ class Documentacion(db.Model):
     fecha_derivado = db.Column(db.DateTime)
     fecha_archivado = db.Column(db.DateTime)  # registro general si aplica
     remitente = db.Column(db.String(150))
+    id_user_rem = db.Column(db.Integer)
     codigo_ventanilla = db.Column(db.String(50))
 
     id_usuario = db.Column(db.Integer, db.ForeignKey("usuario.id"))

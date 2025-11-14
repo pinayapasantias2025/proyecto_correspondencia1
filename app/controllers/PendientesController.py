@@ -1,4 +1,4 @@
-from flask import render_template, redirect, url_for, flash, request
+from flask import render_template, redirect, url_for, flash, request, session
 from datetime import datetime
 from app.models.Documentacion import Documentacion
 from app.models.Clasificacion import Clasificacion
@@ -20,7 +20,8 @@ class PendientesController:
     # -----------------------
     @staticmethod
     def list_pendientes():
-        documentos = Documentacion.query.filter_by(estado='Recibido').all()
+        usuario_actual_id = session.get("usuario_id") #usuario actual
+        documentos = Documentacion.query.filter_by(estado='Recibido', id_usuario=usuario_actual_id).all()
         return render_template('documents/list_pendientes.html', documentos=documentos)
 
     # -----------------------
@@ -31,6 +32,7 @@ class PendientesController:
     def archivar_documento(id):
         doc = Documentacion.query.get_or_404(id)
         clasificaciones = Clasificacion.query.all()
+        usuario_actual_id = session.get("usuario_id") #usuario actual
 
         if request.method == "POST":
             id_clasificacion = request.form.get("id_clasificacion")
@@ -48,7 +50,7 @@ class PendientesController:
             doc_clasif = DocumentacionClasificacion(
                 id_documentacion=doc.id,
                 id_clasificacion=id_clasificacion,
-                id_usuario_archivador=1,  # Ajustar según login
+                id_usuario_archivador=usuario_actual_id,  # Almacenar id_user según login
                 descripcion=descripcion,
                 fecha_archivado=datetime.now()
             )
@@ -109,10 +111,12 @@ class PendientesController:
                 return False, "Debe seleccionar un destinatario."
 
             # Crear la nueva hoja derivada
+            usuario_actual = session.get("nombre")
             nueva_deriv = Documentacion(
                 num_hr=doc_original.num_hr,  # mismo número HR
                 cite=doc_original.cite,
-                remitente=doc_original.id_usuario,  # el remitente actual
+                remitente=usuario_actual,  # el remitente actual
+                id_user_rem=doc_original.id_usuario,
                 id_usuario=id_destinatario,        # nuevo destinatario
                 asunto=doc_original.asunto,
                 codigo_ventanilla=doc_original.codigo_ventanilla,

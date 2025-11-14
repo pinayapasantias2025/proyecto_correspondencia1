@@ -29,15 +29,7 @@
         </div>
         
         <!-- Destino (usuario) -->
-        <div class="mb-3">
-            <label for="destino" class="form-label">Destino (Usuario)</label>
-            <select class="form-select" id="destino" name="destino" required>
-                <option value="" disabled selected>Seleccione usuario</option>
-                {% for user in usuarios %}
-                    <option value="{{ user.id }}">{{ user.nombre }}</option>
-                {% endfor %}
-            </select>
-        </div>
+       
 
         <!-- División -->
         <div class="mb-3">
