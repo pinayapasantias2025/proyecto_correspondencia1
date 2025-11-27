@@ -8,6 +8,8 @@ from flask import send_file, flash, redirect, url_for
 import os
 from app.utils.hoja_ruta_generator import generar_hoja_ruta_word
 
+from app.utils.hoja_ruta_pdf import generar_hoja_ruta_pdf
+
 from app.utils.decorators import login_required
 
 
@@ -89,6 +91,8 @@ class EnviadosController:
                 contador += 1
                 nuevo_num_hr = f"{base_num_hr}-C{contador}"
 
+            usuario_actual_id = session.get("usuario_id") #id_usuario actual
+        
             # Crear la copia derivada
             copia = Documentacion(
                 num_hr=nuevo_num_hr,
@@ -96,6 +100,8 @@ class EnviadosController:
                 asunto=doc.asunto,
                 estado="No_Recibido",
                 plazo_maximo=doc.plazo_maximo,
+                tipo_doc=doc.tipo_doc,
+                id_user_rem=usuario_actual_id,
                 fecha_registro=datetime.now(),
                 remitente=doc.remitente,
                 codigo_ventanilla=doc.codigo_ventanilla,
@@ -154,3 +160,22 @@ class EnviadosController:
                 flash(f"❌ Error al actualizar: {str(e)}", "danger")
 
         return render_template("documents/editar.html", doc=doc, divisiones=divisiones, subdivisiones=subdivisiones)
+    
+    # -----------------------
+    # DESCARGAR HOJA DE RUTA PDF
+    # -----------------------
+    @staticmethod
+    @login_required
+    def generar_pdf(doc_id):
+        doc = Documentacion.query.get_or_404(doc_id)
+
+        try:
+            pdf_path = generar_hoja_ruta_pdf(doc)
+            return send_file(
+                pdf_path,
+                as_attachment=False,   # <-- Esto hace que se abra en ventana nueva
+                mimetype='application/pdf'
+            )
+        except Exception as e:
+            flash(f"❌ Error al generar el PDF: {str(e)}", "danger")
+            return redirect(url_for("enviados.list_enviados"))

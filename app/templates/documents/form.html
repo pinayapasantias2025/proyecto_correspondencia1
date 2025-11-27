@@ -21,7 +21,18 @@
             <label for="cite" class="form-label">CITE</label>
             <input type="text" class="form-control" id="cite" name="cite">
         </div>
-
+        <!-- Tipo de Documento -->
+        <div class="mb-3">
+            <label for="tipo_documento" class="form-label">Tipo de Documento</label>
+            <select class="form-select" id="tipo_documento" name="tipo_documento" required>
+                <option value="" disabled selected>Seleccione tipo de documento</option>
+                <option value="Oficios Emitidos">Oficios Emitidos</option>
+                <option value="Informe">Informe</option>
+                <option value="Memo">Memo</option>
+                <option value="Memo Circular">Memo Circular</option>
+                <option value="Oficio Recepcionado">Oficio Recepcionado</option>
+            </select>
+        </div>
         <!-- Asunto / Referencia -->
         <div class="mb-3">
             <label for="asunto" class="form-label">Asunto / Referencia</label>

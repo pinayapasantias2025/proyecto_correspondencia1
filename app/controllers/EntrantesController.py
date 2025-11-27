@@ -28,3 +28,15 @@ class EntrantesController:
 
         flash('El documento ha sido marcado como recibido y se ha iniciado el conteo del plazo.', 'success')
         return redirect(url_for('entrantes.list_entrantes'))
+    
+    @staticmethod
+    @login_required
+    def recibir_doc(id):
+        doc = Documentacion.query.get_or_404(id)
+        doc.estado = 'Recibido'
+        doc.fecha_recepcion = datetime.now()
+        doc.fecha_limite = doc.fecha_recepcion + timedelta(days=doc.plazo_maximo)
+        db.session.commit()
+
+        flash('El documento ha sido marcado como recibido y se ha iniciado el conteo del plazo.', 'success')
+        return redirect(url_for('doc.list'))

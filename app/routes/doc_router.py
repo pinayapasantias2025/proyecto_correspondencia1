@@ -4,8 +4,14 @@ from app.models.User import User
 from app.models.Division import Division
 from app.models.Instruccion import Instruccion
 from app.controllers.DocController import crear_hoja_ruta
+from app.controllers.BuscarController import BuscarController
 
 doc_bp = Blueprint("doc", __name__, url_prefix="/documents")
+
+@doc_bp.route("/buscar")
+def buscar_entrantes():
+    return BuscarController.buscar_entrantes()
+
 
 @doc_bp.route("/form", methods=["GET", "POST"])
 def create():

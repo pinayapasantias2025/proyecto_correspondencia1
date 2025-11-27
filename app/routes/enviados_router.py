@@ -21,3 +21,6 @@ enviados_bp.route("/cancelar/<int:doc_id>")(EnviadosController.cancelar)
 
 # Editar documento
 enviados_bp.route("/editar/<int:doc_id>", methods=["GET", "POST"])(EnviadosController.editar)
+
+# Imprimir documento PDF llenado
+enviados_bp.route("/generar_pdf/<int:doc_id>")(EnviadosController.generar_pdf)

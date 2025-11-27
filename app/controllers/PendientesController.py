@@ -104,20 +104,45 @@ class PendientesController:
         Crea una nueva derivación (nuevo registro Documentacion)
         usando el mismo número de hoja de ruta (num_hr)
         """
-        try:
-            # Recuperar el nuevo destinatario del formulario
-            id_destinatario = form_data.get("destinatario")
-            if not id_destinatario:
-                return False, "Debe seleccionar un destinatario."
 
-            # Crear la nueva hoja derivada
+        # Obtener división y subdivisión del formulario
+        id_division = form_data.get("division")
+        id_subdivision = form_data.get("subdivision")
+
+        # Buscar división y subdivisión en BD
+        division = Division.query.get(id_division)
+        subdivision = Subdivision.query.get(id_subdivision)
+
+        id_user = None  # Usuario destino (nuevo nombre)
+
+        if division and subdivision:
+            # Construir username destino (Division + Subdivision)
+            username_destino = f"{division.nombre}{subdivision.nombre}"
+
+            # Buscar usuario cuyo nombre coincida
+            usuario = User.query.filter_by(nombre=username_destino).first()
+
+            if usuario:
+                id_user = usuario.id
+            else:
+                id_user = None
+        else:
+            id_user = None
+
+        try:
+            # Validar si se encontró usuario destino
+            if not id_user:
+                #return False, "No se encontró un usuario para la división y subdivisión seleccionada."
+                return False, "Volver a la pestaña de Tablas."
+
+            # Crear nueva hoja derivada
             usuario_actual = session.get("nombre")
             nueva_deriv = Documentacion(
-                num_hr=doc_original.num_hr,  # mismo número HR
+                num_hr=doc_original.num_hr,
                 cite=doc_original.cite,
-                remitente=usuario_actual,  # el remitente actual
+                remitente=usuario_actual,
                 id_user_rem=doc_original.id_usuario,
-                id_usuario=id_destinatario,        # nuevo destinatario
+                id_usuario=id_user,  # ← aquí reemplazamos id_destinatario por id_user
                 asunto=doc_original.asunto,
                 codigo_ventanilla=doc_original.codigo_ventanilla,
                 id_subdivision=form_data.get("subdivision"),
@@ -146,6 +171,7 @@ class PendientesController:
         except Exception as e:
             db.session.rollback()
             return False, f"Error al derivar documento: {str(e)}"
+
 
     # -----------------------
     # HISTORIAL DEL DOCUMENTO (todas sus derivaciones)

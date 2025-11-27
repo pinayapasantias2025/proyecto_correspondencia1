@@ -30,6 +30,11 @@
                             Desarchivar
                         </button>
                     </form>
+
+                    <a href="{{ url_for('pendientes.historial_documento', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
+
+                        <i class="fas fa-history"></i> Historial
+                    </a>
                 </td>
             </tr>
             {% endfor %}

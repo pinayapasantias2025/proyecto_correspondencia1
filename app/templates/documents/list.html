@@ -41,7 +41,7 @@
                     <tr>
                         <th>#H.R. | Ventanilla</th>
                         <th>Fecha Registrado</th>
-                        <th>CITE</th>
+                        <th>CITE | TIPO DOC</th>
                         <th>Referencia</th>
                         <th>Remitente</th>
                         <th>Destinatario</th>
@@ -54,7 +54,7 @@
                     <tr>
                         <td>{{ doc.num_hr }}<br><small>{{ doc.codigo_ventanilla }}</small></td>
                         <td>{{ doc.fecha_registro.strftime('%d/%m/%Y %H:%M') if doc.fecha_registro else '—' }}</td>
-                        <td>{{ doc.cite }}</td>
+                        <td>{{ doc.cite }}<br>{{ doc.tipo_doc}}</td>
                         <td>{{ doc.asunto }}</td>
                         <td>{{ doc.remitente }}</td>
                         <td>
@@ -65,11 +65,31 @@
                             {% else %}
                                 <span class="text-muted">*Sin asignar*</span>
                             {% endif %}
+                        <td>
+                            <span class="badge bg-info text-dark">{{ doc.estado }}</span><br>
+
+                            {% if doc.estado == 'No_Recibido' %}
+                                <form action="{{ url_for('entrantes.recibir_doc', id=doc.id) }}" 
+                                    method="POST"
+                                    onsubmit="return confirmarRecepcion('{{ doc.num_hr }}')">
+                                    <button type="submit" class="btn btn-success btn-sm mt-1">
+                                        Recibido
+                                    </button>
+                                </form>
+                            {% endif %}
+                            {% if doc.estado == 'Recibido' %}
+                                <form action="{{ url_for('pendientes.derivar_documento', doc_id=doc.id) }}" 
+                                    method="POST">
+                                    <button type="submit" class="btn btn-sm btn-warning">
+                                        Derivar
+                                    </button>
+                                </form>
+                            {% endif %}
                         </td>
-                        <td><span class="badge bg-info text-dark">{{ doc.estado }}</span></td>
+
                         <td class="text-center">
-                            <a href="{{ url_for('enviados.imprimir', doc_id=doc.id) }}" class="btn btn-sm btn-primary" title="Imprimir">
-                                <i class="fas fa-print"></i>
+                            <a href="{{ url_for('enviados.editar', doc_id=doc.id) }}" class="btn btn-sm btn-info" title="Editar">
+                                <i class="fas fa-edit"></i>
                             </a>
 
                             <a href="{{ url_for('enviados.generar_word', doc_id=doc.id) }}" class="btn btn-sm btn-success" title="Descargar Hoja Word">
@@ -82,7 +102,14 @@
                             <a href="{{ url_for('enviados.cancelar', doc_id=doc.id) }}" class="btn btn-sm btn-danger" title="Cancelar"
                                 onclick="return confirm('¿Seguro que deseas cancelar la hoja de ruta HR#{{ doc.num_hr }}?');">
                                 <i class="fas fa-ban"></i>
+                            <a href="{{ url_for('enviados.generar_pdf', doc_id=doc.id) }}"
+                                title="pdf"
+                                class="btn btn-sm btn-danger">
+                                    <i class="fas fa-file-pdf"></i>
                             </a>
+                            
+
+
                         </td>
                     </tr>
                     {% endfor %}
@@ -122,5 +149,9 @@
             alert(data.mensaje);
         });
     </script>
-
+<script>
+function confirmarRecepcion(num_hr) {
+    return confirm(`⚠️ Se recibirá la hoja de ruta HR#${num_hr}\n\nRecuerde que solo debe recibir HR que llegaron físicamente a su persona.`);
+}
+</script>
 {% endblock %}

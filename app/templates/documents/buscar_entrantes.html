@@ -1,0 +1,77 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-4 text-primary">🔍 Buscar Documentos Entrantes</h2>
+
+    <!-- ===================== -->
+    <!-- FORMULARIO DE BÚSQUEDA -->
+    <!-- ===================== -->
+    <form method="GET" class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <label class="form-label">Hoja de Ruta</label>
+            <input type="text" name="num_hr" value="{{ filtros.num_hr }}" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">CITE</label>
+            <input type="text" name="cite" value="{{ filtros.cite }}" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Fecha Inicio</label>
+            <input type="date" name="fecha_inicio" value="{{ filtros.fecha_inicio }}" class="form-control">
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Fecha Fin</label>
+            <input type="date" name="fecha_fin" value="{{ filtros.fecha_fin }}" class="form-control">
+        </div>
+
+        <div class="col-12 text-end">
+            <button class="btn btn-primary">Buscar</button>
+            <a href="{{ url_for('doc.buscar_entrantes') }}" class="btn btn-secondary">Limpiar</a>
+        </div>
+
+    </form>
+
+    <!-- ===================== -->
+    <!-- RESULTADOS -->
+    <!-- ===================== -->
+    {% if documentos %}
+    <table class="table table-hover table-bordered">
+        <thead class="table-dark text-center">
+            <tr>
+                <th>Hoja de Ruta</th>
+                <th>Fecha Registro</th>
+                <th>CITE</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doc in documentos %}
+            <tr class="text-center align-middle">
+                <td>{{ doc.num_hr }}</td>
+                <td>{{ doc.fecha_registro.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ doc.cite }}</td>
+                <td>{{ doc.estado }}</td>
+                <td class="text-center">
+                    <a href="{{ url_for('pendientes.historial_documento', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
+
+                        <i class="fas fa-history"></i> Ver Historial
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No se encontraron documentos con los filtros aplicados.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,5 +1,5 @@
 # app/controllers/DocController.py
-from flask import render_template, redirect, url_for, flash,  session
+from flask import render_template, request, redirect, url_for, flash,  session
 from datetime import datetime
 from app.extensions import db
 from app.models.User import User
@@ -23,7 +23,8 @@ def verificar_plazos():
             horas_restantes = (doc.fecha_registro + timedelta(days=doc.plazo_maximo) - datetime.now()).total_seconds() / 3600
             if 0 < horas_restantes <= 24:
                 mensaje = f"⚠️ guardar mensaje:El documento {doc.num_hr} vence en menos de 24 horas."
-                crear_notificacion(mensaje, doc.id, doc.id_usuario)
+                crear_notificacion(mensaje, doc.id, doc.id_usuario) 
+
 
 def generar_num_hr():
     """Genera un número de Hoja de Ruta secuencial"""
@@ -84,6 +85,7 @@ def crear_hoja_ruta(form_data):
             plazo_maximo = form_data.get("plazo_maximo"),
             #plazo_maximo=5,
             estado="No_Recibido",
+            tipo_doc=form_data.get("tipo_documento") 
         )
 
         # 3️⃣ Agregar instrucciones seleccionadas

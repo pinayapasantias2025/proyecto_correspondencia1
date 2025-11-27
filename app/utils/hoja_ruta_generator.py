@@ -13,13 +13,27 @@ def generar_hoja_ruta_word(doc):
 
     documento = Document(plantilla_path)
 
-    # Datos para reemplazar
+    # Obtener división y subdivisión
+    division = doc.subdivision.division.nombre if doc.subdivision and doc.subdivision.division else "N/A"
+    subdivision = doc.subdivision.nombre if doc.subdivision else "N/A"
+    # Obtener instrucciones (lista → texto multilínea)
+    instrucciones_texto = ""
+    if hasattr(doc, "instrucciones") and doc.instrucciones:
+        instrucciones_texto = "\n".join([f"• {inst.nom_inst}" for inst in doc.instrucciones])
+    else:
+        instrucciones_texto = "No tiene instrucciones"
+
+     # Datos para reemplazar en el Word
     reemplazos = {
         "Fecha:": f"Fecha: {doc.fecha_registro.strftime('%d/%m/%Y') if doc.fecha_registro else ''}",
         "Hora:": f"Hora: {doc.fecha_registro.strftime('%H:%M') if doc.fecha_registro else ''}",
         "Registro NRO.:": f"Registro NRO.: {doc.num_hr or ''}",
         "ASUNTO/REFERENCIA:": f"ASUNTO/REFERENCIA: {doc.asunto or ''}",
-        "CITE:": f"CITE: {doc.cite or ''}"
+        "CITE:": f"CITE: {doc.cite or ''}",
+        "DESTINO:": f"DESTINO:" ,
+        "DIVISIÓN:": f"- {division}",
+        "SUB:": f"- {subdivision}",
+        "INSTRUCCIONES:": f"INSTRUCCIONES:\n{instrucciones_texto}"
     }
 
     # Buscar texto tanto en párrafos como en tablas

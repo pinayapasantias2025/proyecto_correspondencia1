@@ -116,7 +116,59 @@ with app.app_context():
     print("🧾 Instrucciones agregadas")
 
     # ==========================================================
-    # 🔸 Confirmar cambios
+    # 🔸 Usuarios Institucionales (Nombres exactos)
+    # ==========================================================
+    import random
+    import string
+
+    def generar_usuario():
+        return ''.join(random.choices(string.ascii_lowercase, k=4))
+
+
+    lista_nombres = [
+        "Jefe de PersonalSin Subdivisión",
+        "SecretaríaSin Subdivisión",
+        "Asesoría JurídicaSin Subdivisión",
+        "Sección PPOO-POASin Subdivisión",
+
+        "División FinancieraSec.Presupuesto",
+        "División FinancieraSec.Contabilidad",
+        "División FinancieraSec.Tesorería",
+        "División FinancieraSec.Adquisiciones",
+
+        "División de BienesSec.Activos Fijos",
+        "División de BienesSec.Infraestructura",
+
+        "División de LogísticaSec.Vales de Gasolina",
+        "División de LogísticaSec.Transportes",
+        "División de LogísticaSec.Servicios Generales",
+        "División de LogísticaSec.Armamento y Equipo Policial",
+
+        "División TelemáticaSec.Análisis de Sistemas",
+        "División TelemáticaSec.Mantenimiento de Comunicaciones"
+    ]
+
+    for nombre_completo in lista_nombres:
+        usuario_gen = generar_usuario()
+        clave_gen = f"{usuario_gen}123"
+
+        if not User.query.filter_by(usuario=usuario_gen).first():
+            user = User(
+                nombre=nombre_completo,                 # ← nombre exactamente como lo pasaste
+                usuario=usuario_gen,                    # ← 4 letras generadas
+                direccion="Sin dirección",
+                email=f"{usuario_gen}@mail.com",
+                clave=bcrypt.generate_password_hash(clave_gen).decode("utf-8"),
+                rol_usuario="usuario",
+                foto_perfil="user.png"
+            )
+            db.session.add(user)
+            print(f"👤 Usuarios creado: {nombre_completo} / {usuario_gen}")
+        else:
+            print(f"ℹ️ Usuario existente: {usuario_gen}")
+
+    # ==========================================================
+    # 🔸 ÚNICO COMMIT FINAL
     # ==========================================================
     db.session.commit()
-    print("💾 Datos insertados correctamente en la base de datos")
+    print("💾 Datos insertados correctamente")

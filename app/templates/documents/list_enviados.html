@@ -2,7 +2,7 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2 class="mb-4">Listado de Hojas de Ruta Registrados y Enviados</h2>
+    <h2 class="mb-4 text-primary">Hojas de Ruta Registrados y Enviados</h2>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
@@ -54,9 +54,9 @@
                     <td>{{ doc.fecha_registro.strftime('%d/%m/%Y %H:%M') if doc.fecha_registro else '—' }}</td>
                     <td>{{ doc.estado }}</td>
                     <td>
-                        <a href="{{ url_for('enviados.imprimir', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
+                         <!--<a href="{{ url_for('enviados.imprimir', doc_id=doc.id) }}" class="btn btn-sm btn-primary">
                             <i class="fas fa-print"></i> Imprimir
-                        </a>
+                        </a>-->
 
                         <a href="{{ url_for('enviados.derivar_copia', doc_id=doc.id) }}" class="btn btn-sm btn-warning">
                             <i class="fas fa-copy"></i> Derivar copia
@@ -66,11 +66,19 @@
                             <i class="fas fa-edit"></i> Editar
                         </a>
 
-
+                        <a href="{{ url_for('enviados.generar_pdf', doc_id=doc.id) }}" 
+                            target="_blank" 
+                            class="btn btn-sm btn-danger">
+                                <i class="fas fa-file-pdf"></i> H.R.PDF
+                        </a>
                         <a href="{{ url_for('enviados.cancelar', doc_id=doc.id) }}" class="btn btn-sm btn-danger"
                         onclick="return confirm('¿Seguro que deseas cancelar la hoja de ruta HR#{{ doc.num_hr }}?');">
                             <i class="fas fa-ban"></i> Cancelar
                         </a>
+
+
+                       
+
                     </td>
 
 
