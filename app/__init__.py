@@ -75,6 +75,7 @@ def create_app():
     from app.routes.enviados_router import enviados_bp
     from app.routes.archivados_router import archivados_bp
     from app.routes.notificacion_router import noti_bp
+    from app.routes.estadistica_router import estadistica_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -85,5 +86,6 @@ def create_app():
     app.register_blueprint(enviados_bp)
     app.register_blueprint(archivados_bp)
     app.register_blueprint(noti_bp)
+    app.register_blueprint(estadistica_bp)
 
     return app, socketio  # ✅ Devolvemos ambos correctamente

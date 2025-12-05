@@ -1,7 +1,9 @@
-from flask import Blueprint, render_template
+# app/routes/main_router.py
+from flask import Blueprint
+from app.controllers.EstadisticaController import EstadisticaController
 
 main_bp = Blueprint("main", __name__)
 
 @main_bp.route("/")
 def index():
-    return render_template("index.html")
+    return EstadisticaController.ver_estadisticas()

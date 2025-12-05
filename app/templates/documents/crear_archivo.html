@@ -1,0 +1,30 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="text-primary mb-4">Crear nuevo archivo</h2>
+
+    <form method="POST" action="{{ url_for('archivados.crear_archivo') }}" class="card shadow-sm p-4">
+
+        <div class="mb-3">
+            <label class="form-label">Nombre del archivo *</label>
+            <input type="text" name="nombre" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Descripción</label>
+            <textarea name="descripcion" class="form-control" rows="3"></textarea>
+        </div>
+
+        <div class="d-flex justify-content-between">
+            <a href="{{ url_for('archivados.list_archivos') }}" class="btn btn-secondary">
+                Cancelar
+            </a>
+            <button class="btn btn-success">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

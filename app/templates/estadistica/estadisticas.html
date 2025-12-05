@@ -1,0 +1,198 @@
+{% extends "layouts/base.html" %}
+{% block content %}
+<div class="container mt-4">
+
+    <h2 class="mb-4 text-primary">📊 Estadísticas de Documentación</h2>
+
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Total</h5>
+                    <p class="display-6 text-primary">{{ total_documentos }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Recibidos</h5>
+                    <p class="display-6 text-success">{{ recibidos }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">No Recibidos</h5>
+                    <p class="display-6 text-warning">{{ no_recibidos }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Archivados</h5>
+                    <p class="display-6 text-secondary">{{ archivados }}</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== CHARTS ===== -->
+        <div class="row">
+
+            <!-- Area Chart -->
+            <div class="col-xl-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-area me-1"></i>
+                        Documentos por quincena
+                    </div>
+                    <div class="card-body">
+                        <canvas id="myAreaChart" width="100%" height="40"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bar Chart -->
+            <div class="col-xl-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar me-1"></i>
+                        Documentos por mes
+                    </div>
+                    <div class="card-body">
+                        <canvas id="myBarChart" width="100%" height="40"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- PIE Chart -->
+         <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie me-1"></i>
+                        Pie Chart Example
+                    </div>
+                    <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
+                <div class="card-footer small text-muted">Updated yesterday at 11:59 PM</div>
+            </div>
+        </div>
+
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js"></script>
+
+
+<script>
+
+// ================== VARIABLES DESDE FLASK ==================
+const labelsQuincena = JSON.parse('{{ labels_quincena | default([]) | tojson | safe }}');
+const valuesQuincena = JSON.parse('{{ values_quincena | default([]) | tojson | safe }}');
+const labelsMeses    = JSON.parse('{{ labels_meses    | default([]) | tojson | safe }}');
+const valuesMeses    = JSON.parse('{{ values_meses    | default([]) | tojson | safe }}');
+
+const recibidos      = Number('{{ recibidos | default(0) }}');
+const noRecibidos    = Number('{{ no_recibidos | default(0) }}');
+const archivados     = Number('{{ archivados | default(0) }}');
+
+
+// ================== CHART JS 2.8.0 ====================
+
+// === AREA CHART ===
+var ctxArea = document.getElementById("myAreaChart");
+
+if (ctxArea) {
+    new Chart(ctxArea, {
+        type: 'line',
+        data: {
+            labels: labelsQuincena,
+            datasets: [{
+                label: "Documentos",
+                data: valuesQuincena,
+                fill: true,
+                lineTension: 0.3,
+                backgroundColor: "rgba(2,117,216,0.2)",
+                borderColor: "rgba(2,117,216,1)",
+                pointBackgroundColor: "rgba(2,117,216,1)",
+                pointBorderColor: "#fff",
+                pointRadius: 5
+            }]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    gridLines: { display: false }
+                }],
+                yAxes: [{
+                    ticks: { beginAtZero: true }
+                }]
+            }
+        }
+    });
+}
+
+
+// === BAR CHART ===
+var ctxBar = document.getElementById("myBarChart");
+
+if (ctxBar) {
+    new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: labelsMeses,
+            datasets: [{
+                label: "Documentos",
+                data: valuesMeses,
+                backgroundColor: "rgba(2,117,216,0.7)",
+                borderColor: "rgba(2,117,216,1)"
+            }]
+        },
+        options: {
+            scales: {
+                xAxes: [{
+                    gridLines: { display: false }
+                }],
+                yAxes: [{
+                    ticks: { beginAtZero: true }
+                }]
+            }
+        }
+    });
+}
+
+
+// === PIE CHART ===
+var ctxPie = document.getElementById("myPieChart");
+
+if (ctxPie) {
+    new Chart(ctxPie, {
+        type: 'pie',
+        data: {
+            labels: ["Recibidos", "No Recibidos", "Archivados"],
+            datasets: [{
+                data: [recibidos, noRecibidos, archivados],
+                backgroundColor: [
+                    "rgba(40,167,69,0.7)",     // verde
+                    "rgba(255,193,7,0.7)",      // amarillo
+                    "rgba(108,117,125,0.7)"     // gris
+                ],
+                borderColor: [
+                    "rgba(40,167,69,1)",
+                    "rgba(255,193,7,1)",
+                    "rgba(108,117,125,1)"
+                ]
+            }]
+        }
+    });
+}
+
+</script>
+
+
+{% endblock %}

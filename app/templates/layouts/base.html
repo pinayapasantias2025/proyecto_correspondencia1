@@ -96,10 +96,11 @@
                                                 
 
                         <div class="sb-sidenav-menu-heading">Complementos</div>
-                        <a class="nav-link" href="#">
+                        <a class="nav-link" href="{{ url_for('estadistica.ver_estadisticas') }}">
                             <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
-                            Graficas
+                            Gráficas
                         </a>
+
                         <a class="nav-link" href="{{ url_for('doc.list') }}">
                             <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
                             Tablas
@@ -143,7 +144,8 @@
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <script src="{{ url_for('static', filename='js/notificaciones.js') }}"></script>
 
-    
+    <!--<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>  charts y graficas de estadistica -->
+   
 
     <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
     <script>

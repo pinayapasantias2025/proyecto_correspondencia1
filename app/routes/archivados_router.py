@@ -14,4 +14,8 @@ archivados_bp.route("/abrir/<int:id_clasificacion>")(ArchivadosController.abrir_
 archivados_bp.route("/desarchivar/<int:id>", methods=["POST"])(ArchivadosController.desarchivar_documento)
 
 # Crear nuevo archivo
+# Nuevo: mostrar formulario
 archivados_bp.route("/crear")(ArchivadosController.crear_archivo)
+
+# Nuevo: procesar formulario
+archivados_bp.route("/crear", methods=["POST"])(ArchivadosController.guardar_archivo)
