@@ -1,15 +1,110 @@
 {% extends "layouts/base.html" %}
+
 {% block content %}
 <div class="container mt-4">
-    <h2>🔔 Notificaciones</h2>
-    {% for n in notificaciones %}
-        <div class="alert alert-info alert-dismissible fade show" role="alert">
-            {{ n.mensaje }}
-            <small class="text-muted">({{ n.fecha.strftime("%d/%m/%Y %H:%M") }})</small>
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
+    <h2 class="mb-4 text-primary">📨 Lista de Notificaciones</h2>
+
+    {% if notificaciones %}
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Mensaje</th>
+                <th>Fecha</th>
+                <th>Documento</th>
+                <th>Usuario</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for n in notificaciones %}
+            <tr>
+                <td>{{ n.id }}</td>
+                <td>{{ n.mensaje }}</td>
+                <td>{{ n.fecha.strftime('%Y-%m-%d %H:%M') }}</td>
+                <td>{{ n.documentacion.num_hr }}</td>
+                <td>{{ n.id_usuario }}</td>
+                <td>
+                    <button
+                        class="btn btn-success btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#detalleDocumentoModal"
+                        data-num_hr="{{ n.documentacion.num_hr }}"
+                        data-cite="{{ n.documentacion.cite }}"
+                        data-asunto="{{ n.documentacion.asunto }}"
+                        data-estado="{{ n.documentacion.estado }}"
+                        data-remitente="{{ n.documentacion.remitente }}"
+                        data-tipo="{{ n.documentacion.tipo_doc }}"
+                        data-fecha="{{ n.documentacion.fecha_recepcion.strftime('%Y-%m-%d') if n.documentacion.fecha_recepcion }}"
+                        data-plazo="{{ n.documentacion.plazo_maximo }}"
+                    >
+                        🔍 Ver detalle
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
     {% else %}
-        <p>No hay notificaciones.</p>
-    {% endfor %}
+        <div class="alert alert-info">No hay notificaciones registradas.</div>
+    {% endif %}
 </div>
+
+<!-- MODAL -->
+<div class="modal fade" id="detalleDocumentoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">📄 Detalle del Documento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="row mb-2">
+                    <div class="col-md-6"><strong>N° HR:</strong> <span id="d-num_hr"></span></div>
+                    <div class="col-md-6"><strong>CITE:</strong> <span id="d-cite"></span></div>
+                </div>
+
+                <div class="mb-2">
+                    <strong>Asunto:</strong>
+                    <p id="d-asunto"></p>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6"><strong>Estado:</strong> <span id="d-estado"></span></div>
+                    <div class="col-md-6"><strong>Tipo:</strong> <span id="d-tipo"></span></div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-md-6"><strong>Remitente:</strong> <span id="d-remitente"></span></div>
+                    <div class="col-md-6"><strong>Plazo Máximo:</strong> <span id="d-plazo"></span> días</div>
+                </div>
+
+                <div>
+                    <strong>Fecha de Recepción:</strong> <span id="d-fecha"></span>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT -->
+<script>
+document.getElementById('detalleDocumentoModal').addEventListener('show.bs.modal', function (event) {
+    const button = event.relatedTarget;
+
+    document.getElementById('d-num_hr').textContent = button.getAttribute('data-num_hr');
+    document.getElementById('d-cite').textContent = button.getAttribute('data-cite');
+    document.getElementById('d-asunto').textContent = button.getAttribute('data-asunto');
+    document.getElementById('d-estado').textContent = button.getAttribute('data-estado');
+    document.getElementById('d-remitente').textContent = button.getAttribute('data-remitente');
+    document.getElementById('d-tipo').textContent = button.getAttribute('data-tipo');
+    document.getElementById('d-fecha').textContent = button.getAttribute('data-fecha') || '—';
+    document.getElementById('d-plazo').textContent = button.getAttribute('data-plazo') || '—';
+});
+</script>
 {% endblock %}

@@ -31,7 +31,7 @@ def verificar_plazos(app):
             if doc.fecha_limite:
                 horas_restantes = (doc.fecha_limite - datetime.now()).total_seconds() / 3600
                 if 0 < horas_restantes <= 24:
-                    mensaje = f"⚠️ El documento {doc.num_hr} vence en menos de 24 horas p*to."
+                    mensaje = f"⚠️ El documento {doc.num_hr} vence en menos de 24 horas p*ta."
                     crear_notificacion(mensaje, doc.id, doc.id_usuario)
                     print(f"[ALERTA EMITIDA] {mensaje}")
 

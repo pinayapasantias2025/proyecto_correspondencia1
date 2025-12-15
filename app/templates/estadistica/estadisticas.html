@@ -8,8 +8,8 @@
         <div class="col-md-3">
             <div class="card text-center shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">Total</h5>
-                    <p class="display-6 text-primary">{{ total_documentos }}</p>
+                    <h5 class="card-title">ENTRANTES</h5>
+                    <p class="display-6 text-primary">{{ entrantes }}</p>
                 </div>
             </div>
         </div>
@@ -17,8 +17,8 @@
         <div class="col-md-3">
             <div class="card text-center shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">Recibidos</h5>
-                    <p class="display-6 text-success">{{ recibidos }}</p>
+                    <h5 class="card-title">PENDIENTES</h5>
+                    <p class="display-6 text-success">{{ pendientes }}</p>
                 </div>
             </div>
         </div>
@@ -26,8 +26,8 @@
         <div class="col-md-3">
             <div class="card text-center shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">No Recibidos</h5>
-                    <p class="display-6 text-warning">{{ no_recibidos }}</p>
+                    <h5 class="card-title">ENVIADOS</h5>
+                    <p class="display-6 text-warning">{{  enviados }}</p>
                 </div>
             </div>
         </div>
@@ -35,7 +35,7 @@
         <div class="col-md-3">
             <div class="card text-center shadow-sm">
                 <div class="card-body">
-                    <h5 class="card-title">Archivados</h5>
+                    <h5 class="card-title">ARCHIVADOS</h5>
                     <p class="display-6 text-secondary">{{ archivados }}</p>
                 </div>
             </div>
@@ -71,19 +71,20 @@
                     </div>
                 </div>
             </div>
+             <!-- PIE Chart -->
+            <div class="col-lg-6">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-pie me-1"></i>
+                            Pie Chart Example
+                        </div>
+                        <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
+                    <div class="card-footer small text-muted">Updated yesterday at 11:59 PM</div>
+                </div>
+            </div>
 
         </div>
-        <!-- PIE Chart -->
-         <div class="col-lg-6">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <i class="fas fa-chart-pie me-1"></i>
-                        Pie Chart Example
-                    </div>
-                    <div class="card-body"><canvas id="myPieChart" width="100%" height="50"></canvas></div>
-                <div class="card-footer small text-muted">Updated yesterday at 11:59 PM</div>
-            </div>
-        </div>
+       
 
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js"></script>
@@ -97,10 +98,12 @@ const valuesQuincena = JSON.parse('{{ values_quincena | default([]) | tojson | s
 const labelsMeses    = JSON.parse('{{ labels_meses    | default([]) | tojson | safe }}');
 const valuesMeses    = JSON.parse('{{ values_meses    | default([]) | tojson | safe }}');
 
-const recibidos      = Number('{{ recibidos | default(0) }}');
+const entrantes      = Number('{{ entrantes | default(0) }}');
 const noRecibidos    = Number('{{ no_recibidos | default(0) }}');
 const archivados     = Number('{{ archivados | default(0) }}');
 
+const pendientes     = Number('{{ pendientes | default(0) }}');
+const enviados     = Number('{{ enviados | default(0) }}');
 
 // ================== CHART JS 2.8.0 ====================
 
@@ -174,23 +177,33 @@ if (ctxPie) {
     new Chart(ctxPie, {
         type: 'pie',
         data: {
-            labels: ["Recibidos", "No Recibidos", "Archivados"],
+            labels: ["Entrantes", "Pendientes", "Enviados", "Archivados"],
             datasets: [{
-                data: [recibidos, noRecibidos, archivados],
+                data: [entrantes, pendientes, enviados, archivados],
                 backgroundColor: [
-                    "rgba(40,167,69,0.7)",     // verde
-                    "rgba(255,193,7,0.7)",      // amarillo
-                    "rgba(108,117,125,0.7)"     // gris
+                    "rgba(0,123,255,0.7)",   // 🔵 azul - Recibidos
+                    "rgba(255,193,7,0.7)",   // 🟡 amarillo - Pendientes
+                    "rgba(40,167,69,0.7)",   // 🔴 rojo - No Recibidos
+                    "rgba(220,53,69,0.7)"   // 🟠 naranja - Archivados
                 ],
                 borderColor: [
                     "rgba(40,167,69,1)",
                     "rgba(255,193,7,1)",
-                    "rgba(108,117,125,1)"
-                ]
+                    "rgba(40,167,69,1)",
+                    "rgba(220,53,69,1)"
+                ],
+                borderWidth: 1
             }]
+        },
+        options: {
+            responsive: true,
+            legend: {
+                position: 'bottom'
+            }
         }
     });
 }
+
 
 </script>
 

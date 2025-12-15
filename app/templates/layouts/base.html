@@ -71,6 +71,14 @@
                                     <a class="nav-link" href="#">Olvido la Contraseña</a>
                                 </nav>
                             </div>
+                            <a class="nav-link" href="{{ url_for('notificaciones.lista') }}">
+                                <div class="sb-nav-link-icon">
+                                    <i class="fas fa-bell"></i>
+                                </div>
+                                NOTIFICACIONES
+                                <span id="contadorNoti" class="badge bg-danger ms-2 d-none">0</span>
+                            </a>
+                            
                                                     <!-- SECCIÓN DE ESTADOS DE DOCUMENTOS -->
                             <div class="sb-sidenav-menu-heading">Documentos</div>
 
@@ -96,7 +104,7 @@
                                                 
 
                         <div class="sb-sidenav-menu-heading">Complementos</div>
-                        <a class="nav-link" href="{{ url_for('estadistica.ver_estadisticas') }}">
+                        <a class="nav-link" href="{{ url_for('estadistica.estadisticas') }}">
                             <div class="sb-nav-link-icon"><i class="fas fa-chart-area"></i></div>
                             Gráficas
                         </a>
