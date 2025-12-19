@@ -18,7 +18,7 @@ with app.app_context():
     print("✅ Tablas creadas nuevamente")
 
     # ==========================================================
-    # 🔸 1. Usuario administrador
+    #  1. Usuario administrador
     # ==========================================================
     if not User.query.filter_by(usuario="admin").first():
         user = User(
@@ -33,10 +33,10 @@ with app.app_context():
         db.session.add(user)
         print("👤 Usuario admin creado con éxito")
     else:
-        print("ℹ️ Usuario admin ya existe")
+        print("ℹ Usuario admin ya existe")
 
     # ==========================================================
-    # 🔸 2. Clasificaciones
+    #  2. Clasificaciones
     # ==========================================================
     clasificaciones = [
         Clasificacion(nombre="Archivo1", descripcion="Documentos generales recibidos y enviados."),
@@ -44,10 +44,10 @@ with app.app_context():
         Clasificacion(nombre="Archivo3", descripcion="Notificaciones y resoluciones archivadas.")
     ]
     db.session.add_all(clasificaciones)
-    print("📁 Clasificaciones agregadas")
+    print(" Clasificaciones agregadas")
 
     # ==========================================================
-    # 🔸 3. Divisiones
+    #  3. Divisiones
     # ==========================================================
     divisiones = [
         Division(id=1, nombre="Jefe de Personal", descripcion="Encargado de la administración de personal"),
@@ -60,7 +60,7 @@ with app.app_context():
         Division(id=8, nombre="División Telemática", descripcion="Soporte tecnológico y de comunicaciones")
     ]
     db.session.add_all(divisiones)
-    print("🏢 Divisiones agregadas")
+    print(" Divisiones agregadas")
 
     # ==========================================================
     # 🔸 4. Subdivisiones
@@ -100,10 +100,10 @@ with app.app_context():
         Subdivision(id=17, nombre="Sec.Mantenimiento de Comunicaciones", id_division=8)
     ]
     db.session.add_all(subdivisiones)
-    print("📂 Subdivisiones agregadas")
+    print(" Subdivisiones agregadas")
 
     # ==========================================================
-    # 🔸 5. Instrucciones
+    #  5. Instrucciones
     # ==========================================================
     instrucciones = [
         "Urgente", "Revisar", "Informar", "Analizar", "Coordinar", "Verificar", "Proceder",
@@ -113,10 +113,10 @@ with app.app_context():
         "Tomar nota y previsiones", "Sugerir", "Certificar", "Tomar nota", "Otras disposiciones"
     ]
     db.session.add_all([Instruccion(nom_inst=inst) for inst in instrucciones])
-    print("🧾 Instrucciones agregadas")
+    print(" Instrucciones agregadas")
 
     # ==========================================================
-    # 🔸 Usuarios Institucionales (Nombres exactos)
+    #  Usuarios Institucionales (Nombres exactos)
     # ==========================================================
     import random
     import string
@@ -145,7 +145,8 @@ with app.app_context():
         "División de LogísticaSec.Armamento y Equipo Policial",
 
         "División TelemáticaSec.Análisis de Sistemas",
-        "División TelemáticaSec.Mantenimiento de Comunicaciones"
+        "División TelemáticaSec.Mantenimiento de Comunicaciones",
+        "División TelemáticaSec.Soporte Técnico"
     ]
 
     for nombre_completo in lista_nombres:
@@ -165,10 +166,10 @@ with app.app_context():
             db.session.add(user)
             print(f"👤 Usuarios creado: {nombre_completo} / {usuario_gen}")
         else:
-            print(f"ℹ️ Usuario existente: {usuario_gen}")
+            print(f"ℹ Usuario existente: {usuario_gen}")
 
     # ==========================================================
-    # 🔸 ÚNICO COMMIT FINAL
+    #  ÚNICO COMMIT FINAL
     # ==========================================================
     db.session.commit()
-    print("💾 Datos insertados correctamente")
+    print(" Datos insertados correctamente")

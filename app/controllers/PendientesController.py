@@ -137,11 +137,12 @@ class PendientesController:
 
             # Crear nueva hoja derivada
             usuario_actual = session.get("nombre")
+            usuario_actual_id = session.get("usuario_id")
             nueva_deriv = Documentacion(
                 num_hr=doc_original.num_hr,
                 cite=doc_original.cite,
                 remitente=usuario_actual,
-                id_user_rem=doc_original.id_usuario,
+                id_user_rem=usuario_actual_id, # ← aquí reemplazamos id_usuario actual por id_user emitente
                 id_usuario=id_user,  # ← aquí reemplazamos id_destinatario por id_user
                 asunto=doc_original.asunto,
                 codigo_ventanilla=doc_original.codigo_ventanilla,

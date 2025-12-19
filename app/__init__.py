@@ -12,7 +12,7 @@ from datetime import datetime
 # =====================
 db.init_app
 scheduler = APScheduler()
-socketio = SocketIO(cors_allowed_origins="*")  # ✅ permite conexiones del navegador
+socketio = SocketIO(cors_allowed_origins="*")  #  permite conexiones del navegador
 
 
 # =====================
@@ -31,7 +31,7 @@ def verificar_plazos(app):
             if doc.fecha_limite:
                 horas_restantes = (doc.fecha_limite - datetime.now()).total_seconds() / 3600
                 if 0 < horas_restantes <= 24:
-                    mensaje = f"⚠️ El documento {doc.num_hr} vence en menos de 24 horas p*ta."
+                    mensaje = f"⚠️ El documento {doc.num_hr} vence en menos de 24 horas."
                     crear_notificacion(mensaje, doc.id, doc.id_usuario)
                     print(f"[ALERTA EMITIDA] {mensaje}")
 
@@ -47,7 +47,7 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
     bcrypt.init_app(app)
-    socketio.init_app(app)  # ✅ Aquí se vincula correctamente a la app Flask
+    socketio.init_app(app)  #  Aquí se vincula correctamente a la app Flask
 
     # Inicializar y ejecutar scheduler
     scheduler.init_app(app)
@@ -88,4 +88,4 @@ def create_app():
     app.register_blueprint(noti_bp)
     app.register_blueprint(estadistica_bp)
 
-    return app, socketio  # ✅ Devolvemos ambos correctamente
+    return app, socketio  #  Devolvemos ambos correctamente

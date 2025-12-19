@@ -37,9 +37,17 @@
                         data-tipo="{{ n.documentacion.tipo_doc }}"
                         data-fecha="{{ n.documentacion.fecha_recepcion.strftime('%Y-%m-%d') if n.documentacion.fecha_recepcion }}"
                         data-plazo="{{ n.documentacion.plazo_maximo }}"
+                        data-instrucciones="
+                            {% for inst in n.documentacion.instrucciones %}
+                            - {{ inst.nom_inst }}
+                            {% endfor %}
+                            "
+                        data-division="{{ n.documentacion.subdivision.division.nombre }}"
+                        data-subdivision="{{ n.documentacion.subdivision.nombre }}"
                     >
                         🔍 Ver detalle
                     </button>
+
                 </td>
             </tr>
             {% endfor %}
@@ -83,18 +91,34 @@
                 <div>
                     <strong>Fecha de Recepción:</strong> <span id="d-fecha"></span>
                 </div>
+
+                <div class="mb-2">
+                    <strong>Instrucciones:</strong>
+                    <pre id="d-instrucciones" ></pre>
+                </div>
+                <div class="row mb-2">
+                    <div class="col-md-6">
+                        <strong>División:</strong> <span id="d-division"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Subdivisión:</strong> <span id="d-subdivision"></span>
+                    </div>
+                </div>
             </div>
 
             <div class="modal-footer">
                 <button class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
+
         </div>
     </div>
 </div>
 
 <!-- SCRIPT -->
 <script>
-document.getElementById('detalleDocumentoModal').addEventListener('show.bs.modal', function (event) {
+document.getElementById('detalleDocumentoModal')
+.addEventListener('show.bs.modal', function (event) {
+
     const button = event.relatedTarget;
 
     document.getElementById('d-num_hr').textContent = button.getAttribute('data-num_hr');
@@ -105,6 +129,17 @@ document.getElementById('detalleDocumentoModal').addEventListener('show.bs.modal
     document.getElementById('d-tipo').textContent = button.getAttribute('data-tipo');
     document.getElementById('d-fecha').textContent = button.getAttribute('data-fecha') || '—';
     document.getElementById('d-plazo').textContent = button.getAttribute('data-plazo') || '—';
+
+    // ✅ NUEVOS CAMPOS
+    document.getElementById('d-instrucciones').textContent =
+    button.getAttribute('data-instrucciones') || '—';
+
+    document.getElementById('d-division').textContent =
+        button.getAttribute('data-division') || '—';
+
+    document.getElementById('d-subdivision').textContent =
+        button.getAttribute('data-subdivision') || '—';
 });
 </script>
+
 {% endblock %}
