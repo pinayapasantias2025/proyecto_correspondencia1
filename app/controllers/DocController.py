@@ -70,11 +70,14 @@ def crear_hoja_ruta(form_data):
             id_usuario = None
 
         # 2️⃣ Crear objeto Documentacion
+        usuario_actual = session.get("nombre")
         usuario_actual_id = session.get("usuario_id")
         nueva_doc = Documentacion(
             num_hr=num_hr,
             cite=form_data.get("cite"),
-            remitente=form_data.get("remitente"),
+            #remitente=form_data.get("remitente"),
+            remitente=usuario_actual,
+            firma=form_data.get("firma"),
             id_user_rem=usuario_actual_id,
             asunto=form_data.get("asunto"),
 

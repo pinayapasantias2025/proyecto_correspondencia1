@@ -7,7 +7,7 @@ class Documentacion(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     num_hr = db.Column(db.String(50), nullable=False)
     cite = db.Column(db.String(100), nullable=False)
-    asunto = db.Column(db.String(150), nullable=False)
+    asunto = db.Column(db.String(250), nullable=False)
     estado = db.Column(db.String(50), default="pendiente")
     plazo_maximo = db.Column(db.Integer)
     fecha_recepcion = db.Column(db.DateTime, nullable=True)
@@ -17,6 +17,7 @@ class Documentacion(db.Model):
     fecha_derivado = db.Column(db.DateTime)
     fecha_archivado = db.Column(db.DateTime)  # registro general si aplica
     remitente = db.Column(db.String(150))
+    firma = db.Column(db.String(150))
     tipo_doc = db.Column(db.String(150))
     id_user_rem = db.Column(db.Integer)
     codigo_ventanilla = db.Column(db.String(50))

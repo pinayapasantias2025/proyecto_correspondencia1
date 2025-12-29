@@ -5,11 +5,11 @@
     <h2 class="mb-4">Hoja de Tramite</h2>
    
     <form method="POST" action="{{ url_for('doc.create') }}">
-        <!-- Remitente -->
+        <!-- Remitente 
         <div class="mb-3">
             <label for="remitente" class="form-label">Remitente</label>
             <input type="text" class="form-control" id="remitente" name="remitente" required>
-        </div>
+        </div>   -->
         <!-- Código de ventanilla (opcional) -->
         <div class="mb-3">
             <label for="codigo_ventanilla" class="form-label">Código de ventanilla</label>
@@ -24,8 +24,10 @@
         <!-- Tipo de Documento -->
         <div class="mb-3">
             <label for="tipo_documento" class="form-label">Tipo de Documento</label>
-            <select class="form-select" id="tipo_documento" name="tipo_documento" required>
-                <option value="" disabled selected>Seleccione tipo de documento</option>
+            <select class="form-select" id="tipo_documento" name="tipo_documento">
+                <option value="Sin especificar" selected>
+                    Seleccione tipo de documento (opcional)
+                </option>
                 <option value="Oficios Emitidos">Oficios Emitidos</option>
                 <option value="Informe">Informe</option>
                 <option value="Memo">Memo</option>
@@ -33,14 +35,18 @@
                 <option value="Oficio Recepcionado">Oficio Recepcionado</option>
             </select>
         </div>
+
         <!-- Asunto / Referencia -->
         <div class="mb-3">
             <label for="asunto" class="form-label">Asunto / Referencia</label>
             <input type="text" class="form-control" id="asunto" name="asunto" required>
         </div>
         
-        <!-- Destino (usuario) -->
-       
+        <!-- Firma (documento) -->
+       <div class="mb-3">
+            <label for="firma" class="form-label">Firma</label>
+            <input type="text" class="form-control" id="firma" name="firma" required>
+        </div>
 
         <!-- División -->
         <div class="mb-3">
@@ -60,15 +66,24 @@
                 <option value="" disabled selected>Seleccione subdivisión</option>
             </select>
         </div>
-        <!-- Plazo máximo (en días) -->
+       <!-- Plazo máximo (en días) -->
         <div class="mb-3">
-            <label for="plazo_maximo" class="form-label">Plazo máximo para responder (en días)</label>
-            <input type="number" class="form-control" id="plazo_maximo" name="plazo_maximo" min="1" required>
+            <label for="plazo_maximo" class="form-label">
+                Plazo máximo para responder (en días)
+            </label>
+            <input 
+                type="number" 
+                class="form-control" 
+                id="plazo_maximo" 
+                name="plazo_maximo" 
+                min="1"
+                value="50"
+            >
             <small class="form-text text-muted">
-                Ingrese la cantidad de días que tiene para emitir la respuesta.
+                Si no se ingresa un valor, se usará 50 días por defecto.
             </small>
         </div>
-        
+
 
         <!-- Instrucciones -->
         <div class="mb-3">

@@ -142,15 +142,37 @@ class EnviadosController:
     def editar(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         divisiones = Division.query.all()
-        subdivisiones = Subdivision.query.filter_by(id_division=doc.subdivision.id_division).all() if doc.subdivision else []
+        subdivisiones = Subdivision.query.filter_by(
+            id_division=doc.subdivision.id_division
+        ).all() if doc.subdivision else []
 
         if request.method == "POST":
+            # ====== DATOS DEL FORMULARIO ======
+            num_hr_original = doc.num_hr
+            nuevo_num_hr = request.form.get("num_hr").strip()
+            fecha_registro = request.form.get("fecha_registro")
+
             doc.remitente = request.form.get("remitente")
             doc.codigo_ventanilla = request.form.get("codigo_ventanilla") or None
             doc.cite = request.form.get("cite") or None
             doc.asunto = request.form.get("asunto")
             doc.id_subdivision = request.form.get("subdivision")
 
+            # ====== ASIGNACIONES ======
+            doc.num_hr = nuevo_num_hr
+            doc.fecha_registro = datetime.strptime(fecha_registro, "%Y-%m-%d")
+
+            # ====== VALIDACIÓN DE DUPLICADOS ======
+            if nuevo_num_hr != num_hr_original:
+                existe = Documentacion.query.filter_by(num_hr=nuevo_num_hr).first()
+                if existe:
+                    flash("⚠️ El número de hoja de ruta ya existe.", "warning")
+                    return redirect(request.url)
+
+                doc.num_hr = nuevo_num_hr  # solo asigna si pasó la validación
+
+
+            # ====== GUARDAR CAMBIOS ======
             try:
                 db.session.commit()
                 flash("✅ Hoja de ruta actualizada correctamente.", "success")
@@ -159,8 +181,14 @@ class EnviadosController:
                 db.session.rollback()
                 flash(f"❌ Error al actualizar: {str(e)}", "danger")
 
-        return render_template("documents/editar.html", doc=doc, divisiones=divisiones, subdivisiones=subdivisiones)
-    
+        return render_template(
+            "documents/editar.html",
+            doc=doc,
+            divisiones=divisiones,
+            subdivisiones=subdivisiones
+        )
+
+
     # -----------------------
     # DESCARGAR HOJA DE RUTA PDF
     # -----------------------
