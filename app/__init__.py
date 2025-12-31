@@ -1,31 +1,31 @@
-# app/__init__.py
 from flask import Flask
 from flask_apscheduler import APScheduler
 from flask_socketio import SocketIO
 from config import Config
 from .extensions import db, migrate, bcrypt
 from datetime import datetime
-
+from sqlalchemy.exc import ProgrammingError, OperationalError
+from threading import Timer
 
 # =====================
 # 🔹 Instancias globales
 # =====================
-db.init_app
 scheduler = APScheduler()
-socketio = SocketIO(cors_allowed_origins="*")  #  permite conexiones del navegador
-
+socketio = SocketIO(cors_allowed_origins="*")
 
 # =====================
-# 🔹 Verificar plazos (job programado)
+# 🔹 Job: verificar plazos
 # =====================
 def verificar_plazos(app):
-    """Verifica documentos próximos a vencer y crea notificación en BD + tiempo real."""
     from app.models.Documentacion import Documentacion
-    # 👇 Importar aquí, dentro de la función (evita el import circular)
     from app.controllers.NotificacionController import crear_notificacion
 
     with app.app_context():
-        documentos = Documentacion.query.filter_by(estado='Recibido').all()
+        try:
+            documentos = Documentacion.query.filter_by(estado='Recibido').all()
+        except (ProgrammingError, OperationalError) as e:
+            print("⏳ Base de datos no lista aún:", e)
+            return
 
         for doc in documentos:
             if doc.fecha_limite:
@@ -35,6 +35,22 @@ def verificar_plazos(app):
                     crear_notificacion(mensaje, doc.id, doc.id_usuario)
                     print(f"[ALERTA EMITIDA] {mensaje}")
 
+# =====================
+# 🔹 Arranque seguro del scheduler
+# =====================
+def start_scheduler(app):
+    scheduler.init_app(app)
+    scheduler.start()
+
+    scheduler.add_job(
+        id="verificar_plazos",
+        func=lambda: verificar_plazos(app),
+        trigger="interval",
+        seconds=60,   #  no cada 10s en producción
+        replace_existing=True
+    )
+
+    print(" APScheduler iniciado correctamente")
 
 # =====================
 # 🔹 create_app()
@@ -47,22 +63,9 @@ def create_app():
     db.init_app(app)
     migrate.init_app(app, db)
     bcrypt.init_app(app)
-    socketio.init_app(app)  #  Aquí se vincula correctamente a la app Flask
+    socketio.init_app(app)
 
-    # Inicializar y ejecutar scheduler
-    scheduler.init_app(app)
-    scheduler.start()
-
-    # Agregar tarea recurrente (cada 10 segundos en pruebas)
-    scheduler.add_job(
-        id="verificar_plazos",
-        func=lambda: verificar_plazos(app),
-        trigger="interval",
-        seconds=10
-        #hours=1
-    )
-
-    # Importar modelos
+    # Importar modelos (ANTES de usar la BD)
     from app import models
 
     # Registrar blueprints
@@ -88,4 +91,7 @@ def create_app():
     app.register_blueprint(noti_bp)
     app.register_blueprint(estadistica_bp)
 
-    return app, socketio  #  Devolvemos ambos correctamente
+    # ⏳ Iniciar scheduler con retraso (MySQL + migraciones)
+    Timer(20, start_scheduler, args=[app]).start()
+
+    return app, socketio
