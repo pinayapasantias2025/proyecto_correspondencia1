@@ -92,6 +92,6 @@ def create_app():
     app.register_blueprint(estadistica_bp)
 
     # ⏳ Iniciar scheduler con retraso (MySQL + migraciones)
-    Timer(20, start_scheduler, args=[app]).start()
+    #Timer(20, start_scheduler, args=[app]).start()
 
     return app, socketio

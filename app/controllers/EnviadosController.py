@@ -2,6 +2,8 @@ from flask import render_template, request, redirect, url_for, flash, session
 from app.models.Documentacion import Documentacion
 from app.models.Division import Division
 from app.models.Subdivision import Subdivision
+from app.models.Instruccion import Instruccion
+from app.models.User import User
 from app.extensions import db
 from datetime import datetime
 from flask import send_file, flash, redirect, url_for
@@ -73,17 +75,26 @@ class EnviadosController:
         divisiones = Division.query.all()
 
         if request.method == "POST":
-            id_division = request.form.get("division")
-            id_subdivision = request.form.get("subdivision")
+            division_id = request.form.get("division")
+            subdivision_id = request.form.get("subdivision")
 
-            if not id_subdivision:
-                flash("⚠️ Debe seleccionar una subdivisión antes de derivar la copia.", "warning")
-                return redirect(url_for("enviados.derivar_copia", doc_id=doc.id))
+            division = Division.query.get(division_id)
+            subdivision = Subdivision.query.get(subdivision_id)
 
-            # Obtener el número base (sin el sufijo -C)
+            if not division or not subdivision:
+                flash("Debe seleccionar división y subdivisión.", "warning")
+                return redirect(request.referrer)
+
+            username_destino = f"{division.nombre}{subdivision.nombre}"
+            usuario = User.query.filter_by(nombre=username_destino).first()
+
+            if not usuario:
+                flash("No se encontró usuario destino.", "danger")
+                return redirect(request.referrer)
+
+            # Número base
             base_num_hr = doc.num_hr.split("-C")[0]
 
-            # Buscar el siguiente número de copia disponible
             contador = 1
             nuevo_num_hr = f"{base_num_hr}-C{contador}"
 
@@ -91,9 +102,8 @@ class EnviadosController:
                 contador += 1
                 nuevo_num_hr = f"{base_num_hr}-C{contador}"
 
-            usuario_actual_id = session.get("usuario_id") #id_usuario actual
-        
-            # Crear la copia derivada
+            usuario_actual_id = session.get("usuario_id")
+
             copia = Documentacion(
                 num_hr=nuevo_num_hr,
                 cite=doc.cite,
@@ -102,11 +112,11 @@ class EnviadosController:
                 plazo_maximo=doc.plazo_maximo,
                 tipo_doc=doc.tipo_doc,
                 id_user_rem=usuario_actual_id,
+                id_usuario=usuario.id,
                 fecha_registro=datetime.now(),
                 remitente=doc.remitente,
                 codigo_ventanilla=doc.codigo_ventanilla,
-                id_subdivision=id_subdivision,
-                id_usuario=doc.id_usuario
+                id_subdivision=subdivision.id
             )
 
             try:
@@ -119,7 +129,6 @@ class EnviadosController:
 
             return redirect(url_for("enviados.list_enviados"))
 
-        # Renderizar formulario de derivación
         return render_template("documents/derivar_copia.html", doc=doc, divisiones=divisiones)
 
     # -----------------------
@@ -129,48 +138,65 @@ class EnviadosController:
     @login_required
     def cancelar(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
-        doc.estado = "Cancelado"
+        doc.estado = "Anulado"
         db.session.commit()
         flash(f"❌ Hoja de ruta HR#{doc.num_hr} cancelada correctamente", "info")
         return redirect(url_for("enviados.list_enviados"))
 
-    # -----------------------
-    # EDITAR DOCUMENTO (HOJA DE RUTA)
-    # -----------------------
+# -----------------------
+# EDITAR DOCUMENTO (HOJA DE RUTA)
+# -----------------------
     @staticmethod
     @login_required
     def editar(doc_id):
         doc = Documentacion.query.get_or_404(doc_id)
         divisiones = Division.query.all()
+
         subdivisiones = Subdivision.query.filter_by(
             id_division=doc.subdivision.id_division
         ).all() if doc.subdivision else []
 
+        # 🔹 TODAS las instrucciones disponibles
+        instrucciones = Instruccion.query.all()
+
+        # 🔹 IDs de instrucciones ya asignadas al documento
+        instrucciones_doc = [i.id for i in doc.instrucciones]
+
         if request.method == "POST":
             # ====== DATOS DEL FORMULARIO ======
             num_hr_original = doc.num_hr
-            nuevo_num_hr = request.form.get("num_hr").strip()
+            nuevo_num_hr = request.form.get("num_hr", "").strip()
             fecha_registro = request.form.get("fecha_registro")
 
             doc.remitente = request.form.get("remitente")
             doc.codigo_ventanilla = request.form.get("codigo_ventanilla") or None
             doc.cite = request.form.get("cite") or None
             doc.asunto = request.form.get("asunto")
-            doc.id_subdivision = request.form.get("subdivision")
+            doc.id_subdivision = request.form.get("subdivision") or None
 
-            # ====== ASIGNACIONES ======
-            doc.num_hr = nuevo_num_hr
-            doc.fecha_registro = datetime.strptime(fecha_registro, "%Y-%m-%d")
-
-            # ====== VALIDACIÓN DE DUPLICADOS ======
+            # ====== VALIDACIÓN DE DUPLICADOS (CORREGIDA) ======
             if nuevo_num_hr != num_hr_original:
-                existe = Documentacion.query.filter_by(num_hr=nuevo_num_hr).first()
+                existe = Documentacion.query.filter(
+                    Documentacion.num_hr == nuevo_num_hr,
+                    Documentacion.id != doc.id      # 👈 excluye el registro actual
+                ).first()
+
                 if existe:
                     flash("⚠️ El número de hoja de ruta ya existe.", "warning")
                     return redirect(request.url)
 
-                doc.num_hr = nuevo_num_hr  # solo asigna si pasó la validación
+            # ====== ASIGNACIÓN SEGURA ======
+            doc.num_hr = nuevo_num_hr
 
+            if fecha_registro:
+                doc.fecha_registro = datetime.strptime(fecha_registro, "%Y-%m-%d")
+
+            # ====== ACTUALIZAR INSTRUCCIONES ======
+            nuevas_instrucciones_ids = request.form.getlist("instrucciones")
+
+            doc.instrucciones = Instruccion.query.filter(
+                Instruccion.id.in_(nuevas_instrucciones_ids)
+            ).all()
 
             # ====== GUARDAR CAMBIOS ======
             try:
@@ -185,9 +211,10 @@ class EnviadosController:
             "documents/editar.html",
             doc=doc,
             divisiones=divisiones,
-            subdivisiones=subdivisiones
+            subdivisiones=subdivisiones,
+            instrucciones=instrucciones,
+            instrucciones_doc=instrucciones_doc
         )
-
 
     # -----------------------
     # DESCARGAR HOJA DE RUTA PDF

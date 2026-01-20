@@ -106,8 +106,9 @@ class PendientesController:
         """
 
         # Obtener división y subdivisión del formulario
-        id_division = form_data.get("division")
-        id_subdivision = form_data.get("subdivision")
+        id_division = int(form_data.get("division")) if form_data.get("division") else None
+        id_subdivision = int(form_data.get("subdivision")) if form_data.get("subdivision") else None
+
 
         # Buscar división y subdivisión en BD
         division = Division.query.get(id_division)
@@ -126,15 +127,15 @@ class PendientesController:
                 id_user = usuario.id
             else:
                 id_user = None
-        else:
-            id_user = None
-
-        try:
-            # Validar si se encontró usuario destino
-            if not id_user:
+    
+          # Validar si se encontró usuario destino
+        if not id_user:
                 #return False, "No se encontró un usuario para la división y subdivisión seleccionada."
                 return False, "Volver a la pestaña de Tablas."
 
+
+        try:
+           
             # Crear nueva hoja derivada
             usuario_actual = session.get("nombre")
             usuario_actual_id = session.get("usuario_id")
